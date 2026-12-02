@@ -15,6 +15,7 @@ var zwState = {
     chart: null,
     plate: 'tian',      // 'tian' | 'di' | 'ren'
     subTab: 'chart',    // 'chart' | 'patterns' | 'flying' | 'dynamic'
+    mobileLayout: 'compact', // 'compact' (4x4方盘) | 'cards' (顺序宫卡)
     selectedIdx: null,
     siHuaSchool: 'mainstream',
     leapRule: 'mid',
@@ -164,7 +165,7 @@ function renderSelectedInspector(chart) {
     var sfNames = p.sanFang.map(function (i) { return chart.palaces[i].name + '(' + chart.palaces[i].zhi + ')'; }).join(' · ');
     var ahP = chart.palaces[p.anHeIdx];
 
-    var html = '<div class="card"><h2>宫位飞星与星情透视 · ' + esc(p.name) + '（' + esc(p.ganzhi) + '）</h2>' +
+    var html = '<div class="card" id="zwInspector"><h2>宫位飞星与星情透视 · ' + esc(p.name) + '（' + esc(p.ganzhi) + '）</h2>' +
         '<p style="font-size:13px;color:var(--ink-faint)">宫职：' + esc(p.domain) + ' ｜ 三方四正：' + esc(sfNames) + ' ｜ 暗合宫：' + esc(ahP.name + '(' + ahP.zhi + ')') + '</p>' +
         (reading ? '<p style="margin-top:8px;font-size:14.5px">' + esc(reading.reading) + '</p>' : '') +
         '<div class="dyn-compare-grid" style="margin-top:12px">' +
@@ -294,6 +295,13 @@ function renderZiwei() {
             '</div>' +
         '</div>' +
         '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">' +
+            '<span class="field-label">盘面视图</span>' +
+            '<div class="seg" id="zwLayoutSeg">' +
+                '<button type="button" class="seg-btn' + (zwState.mobileLayout === 'compact' ? ' active' : '') + '" data-zm="compact">四方标准盘</button>' +
+                '<button type="button" class="seg-btn' + (zwState.mobileLayout === 'cards' ? ' active' : '') + '" data-zm="cards">顺序列卡</button>' +
+            '</div>' +
+        '</div>' +
+        '<div class="zw-selects" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">' +
             '<select id="zwSiHuaSchool" title="四化流派">' +
                 '<option value="mainstream"' + (zwState.siHuaSchool === 'mainstream' ? ' selected' : '') + '>全书主流四化</option>' +
                 '<option value="zhongzhou"' + (zwState.siHuaSchool === 'zhongzhou' ? ' selected' : '') + '>中州派(庚天府科)</option>' +
@@ -319,12 +327,16 @@ function renderZiwei() {
 
     var body = '';
     if (zwState.subTab === 'chart') {
-        var gridHtml = '<div class="zw-grid">' + GRID_ORDER.map(function (item) {
+        var gridCls = 'zw-grid ' + (zwState.mobileLayout === 'cards' ? 'zw-mode-cards' : 'zw-mode-compact');
+        var listItems = zwState.mobileLayout === 'cards'
+            ? ['CENTER'].concat(chart.palaces.slice().sort(function (a, b) { return a.order - b.order; }).map(function (p) { return p.index; }))
+            : GRID_ORDER;
+        var gridHtml = '<div class="' + gridCls + '">' + listItems.map(function (item) {
             if (item === 'CENTER') return renderCenterBox(chart, dyn);
             return renderPalaceCell(chart, chart.palaces[item], dyn);
         }).join('') + '</div>';
-        body = '<div class="card" style="padding:14px">' + gridHtml +
-            '<p style="font-size:12px;color:var(--ink-faint);margin-top:8px">点击任意宫位高亮【三方四正（绿）】【对宫（蓝虚）】【暗合宫（黄）】并追踪该宫飞星四化去向。</p></div>' +
+        body = '<div class="card" style="padding:12px">' + gridHtml +
+            '<p style="font-size:12px;color:var(--ink-faint);margin-top:8px">点击任意宫位高亮【三方四正（绿）】【对宫（蓝虚）】【暗合宫（黄）】并追踪该宫飞星四化去向（下方看详情）。</p></div>' +
             renderSelectedInspector(chart);
     } else if (zwState.subTab === 'patterns') {
         body = renderPatternsAndReadings(chart);
@@ -339,6 +351,9 @@ function renderZiwei() {
     /* 绑定事件 */
     document.querySelectorAll('#zwPlateSeg .seg-btn').forEach(function (b) {
         b.addEventListener('click', function () { zwState.plate = b.dataset.zp; renderZiwei(); });
+    });
+    document.querySelectorAll('#zwLayoutSeg .seg-btn').forEach(function (b) {
+        b.addEventListener('click', function () { zwState.mobileLayout = b.dataset.zm; renderZiwei(); });
     });
     document.querySelectorAll('#zwSubTabs .tab').forEach(function (t) {
         t.addEventListener('click', function () { zwState.subTab = t.dataset.zt; renderZiwei(); });

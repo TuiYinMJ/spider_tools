@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>天机堪舆 · 子平八字 · 紫微斗数 · 罗盘地理全书</title>
 <meta name="description" content="子平八字全息排盘与动态岁运推演、紫微斗数天地人三盘四化飞星、多制式罗盘与太阳真北/GPS/户型叠盘堪舆地理优化。纯前端精密引擎，离线可用。">
 <link rel="stylesheet" href="css/style.css">
@@ -20,9 +20,9 @@
             </div>
         </div>
         <nav class="domain-nav" id="domainNav" aria-label="三大工作台">
-            <button type="button" class="domain-btn active" data-domain="bazi">子平八字</button>
-            <button type="button" class="domain-btn" data-domain="ziwei">紫微斗数</button>
-            <button type="button" class="domain-btn" data-domain="luopan">罗盘堪舆</button>
+            <button type="button" class="domain-btn active" data-domain="bazi"><span class="d-ico" aria-hidden="true">命</span><span class="d-lbl">子平八字</span></button>
+            <button type="button" class="domain-btn" data-domain="ziwei"><span class="d-ico" aria-hidden="true">星</span><span class="d-lbl">紫微斗数</span></button>
+            <button type="button" class="domain-btn" data-domain="luopan"><span class="d-ico" aria-hidden="true">盘</span><span class="d-lbl">罗盘堪舆</span></button>
         </nav>
         <nav class="header-actions" aria-label="全局操作">
             <button type="button" class="btn ghost" id="btnCases">案例库</button>
@@ -37,6 +37,16 @@
 
     <!-- ======================= 共享生辰录入区（八字 & 紫微 & 人宅合参共用） ======================= -->
     <section class="card input-card" id="inputCard" aria-label="排盘输入">
+        <div class="input-top-bar" id="birthSummaryBar">
+            <div class="input-top-title">
+                <span class="input-badge">生辰录入</span>
+                <span class="input-summary" id="birthSummaryText">填写生辰，八字 / 紫微 / 人宅堪舆三盘联动</span>
+            </div>
+            <div class="input-top-actions">
+                <button type="button" class="btn ghost btn-xs" id="btnNowQuick">此刻示例</button>
+                <button type="button" class="btn ghost btn-xs" id="btnToggleForm" aria-expanded="true">收起录入 ▲</button>
+            </div>
+        </div>
         <form id="birthForm" autocomplete="off">
             <div class="input-grid">
                 <label class="field">

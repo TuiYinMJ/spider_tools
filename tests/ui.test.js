@@ -47,7 +47,7 @@ class MockEl {
     addEventListener(ev, fn) { (this.listeners[ev] = this.listeners[ev] || []).push(fn); }
     removeEventListener(ev, fn) { if (this.listeners[ev]) this.listeners[ev] = this.listeners[ev].filter(f => f !== fn); }
     dispatchEvent(ev) { (this.listeners[ev.type] || []).forEach(fn => fn(ev)); }
-    click() { this.dispatchEvent({ type: 'click', preventDefault() {}, target: this, currentTarget: this }); }
+    click() { this.dispatchEvent({ type: 'click', preventDefault() {}, stopPropagation() {}, target: this, currentTarget: this }); }
     scrollIntoView() {}
     getBoundingClientRect() { return { left: 0, top: 0, width: 400, height: 400 }; }
     querySelectorAll(sel) { return queryAll(this, sel); }
@@ -61,7 +61,7 @@ function decodeAttr(s) {
 function parseFragmentInto(markup, parent) {
     const tagRe = /<(\/?)([a-zA-Z0-9-]+)([^>]*)>/g;
     const stack = [parent];
-    const voidTags = new Set(['input', 'br', 'hr', 'img', 'meta', 'link', 'line', 'circle', 'path', 'rect', 'stop']);
+    const voidTags = new Set(['input', 'br', 'hr', 'img', 'meta', 'link', 'line', 'circle', 'path', 'rect', 'polygon', 'stop']);
     let m;
     while ((m = tagRe.exec(markup)) !== null) {
         const isClose = m[1] === '/';
@@ -92,7 +92,7 @@ function parseFragmentInto(markup, parent) {
 
 function matchesSingle(el, sel) {
     if (!sel) return true;
-    const parts = sel.trim().split(/(?=[.#\[])/);
+    const parts = sel.trim().match(/\[[^\]]+\]|[.#]?[^.#\[]+/g) || [];
     for (const p of parts) {
         if (p.startsWith('#')) { if (el.id !== p.slice(1)) return false; }
         else if (p.startsWith('.')) { if (!el.classList.contains(p.slice(1))) return false; }
@@ -138,10 +138,14 @@ const sandbox = {
     console, Math, Date, JSON, Number, String, Array, Object, Boolean, RegExp, Error, Set, Map,
     parseInt, parseFloat, isNaN, isFinite, encodeURIComponent, decodeURIComponent,
     setTimeout, clearTimeout, TextEncoder, TextDecoder,
+    innerWidth: 390,
+    isSecureContext: true,
+    screen: { orientation: { angle: 0 } },
+    scrollTo() {},
     btoa: s => Buffer.from(s, 'binary').toString('base64'),
     atob: s => Buffer.from(s, 'base64').toString('binary'),
     localStorage: { getItem: k => store[k] || null, setItem: (k, v) => { store[k] = String(v); } },
-    location: { origin: 'http://localhost:8000', pathname: '/', hash: '' },
+    location: { origin: 'https://localhost:8000', pathname: '/', hash: '' },
     history: { replaceState() {} },
     navigator: {},
     CustomEvent: class { constructor(type, init) { this.type = type; this.detail = init && init.detail; } },
@@ -177,19 +181,44 @@ if (!sandbox.document.getElementById('page-mingpan').innerHTML.includes('十二�
 if (!sandbox.document.getElementById('page-dynamic').innerHTML.includes('八字多柱动态推演')) throw new Error('八字动态推演缺失');
 if (!sandbox.document.getElementById('page-liuyue').innerHTML.includes('流日择吉')) throw new Error('流日择吉缺失');
 if (!sandbox.document.getElementById('page-suiyun').innerHTML.includes('life-curve-svg')) throw new Error('90年生命曲线缺失');
+if (!sandbox.document.getElementById('inputCard').classList.contains('collapsed')) throw new Error('移动端排盘后未自动折叠录入卡');
+sandbox.document.getElementById('btnToggleForm').click();
+if (sandbox.document.getElementById('inputCard').classList.contains('collapsed')) throw new Error('生辰折叠按钮失效');
 
 sandbox.AppShared.switchDomain('ziwei');
 const zw = sandbox.document.getElementById('ziweiMount');
 if (!zw.innerHTML.includes('zw-grid')) throw new Error('紫微方盘缺失');
+sandbox.document.querySelector('[data-zm="cards"]').click();
+if (!zw.innerHTML.includes('zw-mode-cards')) throw new Error('紫微移动端卡片视图切换失败');
+sandbox.document.querySelector('[data-zm="compact"]').click();
 ['di', 'ren', 'tian'].forEach(p => { sandbox.document.querySelector('[data-zp="' + p + '"]').click(); });
 ['patterns', 'flying', 'dynamic', 'chart'].forEach(t => { sandbox.document.querySelector('[data-zt="' + t + '"]').click(); });
 
 sandbox.AppShared.switchDomain('luopan');
 const lp = sandbox.document.getElementById('luopanMount');
 if (!lp.innerHTML.includes('lpSvgDial')) throw new Error('罗盘SVG缺失');
+['sanhe', 'sanyuan', 'comprehensive', 'basic'].forEach(m => {
+    const btn = sandbox.document.querySelector('[data-lpmode="' + m + '"]');
+    if (!btn) throw new Error('缺少罗盘制式按钮: ' + m);
+    btn.click();
+});
+if (!lp.innerHTML.includes('天心十道') && !lp.innerHTML.includes('lpRotDisc')) throw new Error('罗盘可转内盘缺失');
+sandbox.document.querySelector('[data-lpzoom="1.4"]').click();
+sandbox.document.getElementById('btnQuickSun').click();
 ['sanhe', 'locate', 'floorplan', 'geoopt', 'xuankong'].forEach(t => { sandbox.document.querySelector('[data-lt="' + t + '"]').click(); });
 sandbox.document.querySelector('[data-step="5"]').click();
 sandbox.document.getElementById('btnLpFlip').click();
 sandbox.document.getElementById('btnLpSnap').click();
 
-console.log('UI 全链路集成测试通过 ✓（八字全息动态 + 紫微天地人三盘 + 罗盘堪舆交互零报错）');
+// 模拟手机电子罗盘传感器定向更新与锁定保护
+sandbox.document.getElementById('btnQuickCompass').click();
+const beforeSensorDeg = sandbox.LuopanUI.getState().facingDeg;
+(winListeners['deviceorientationabsolute'] || []).forEach(fn => fn({ type: 'deviceorientationabsolute', absolute: true, alpha: 270, beta: 10, gamma: 0 }));
+const afterSensorDeg = sandbox.LuopanUI.getState().facingDeg;
+if (Math.abs(afterSensorDeg - beforeSensorDeg) < 1) throw new Error('电子罗盘传感器定向未响应');
+sandbox.document.getElementById('btnQuickLock').click();
+(winListeners['deviceorientationabsolute'] || []).forEach(fn => fn({ type: 'deviceorientationabsolute', absolute: true, alpha: 90, beta: 10, gamma: 0 }));
+if (Math.abs(sandbox.LuopanUI.getState().facingDeg - afterSensorDeg) > 0.01) throw new Error('罗盘锁定功能未阻止度数漂移');
+sandbox.document.getElementById('btnQuickCompass').click();
+
+console.log('UI 全链路集成测试通过 ✓（移动端折叠/四制式豪华罗盘/倾角传感器/紫微双视图/八字全息）');

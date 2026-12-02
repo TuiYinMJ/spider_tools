@@ -51,6 +51,31 @@ function switchBaziTab(tabKey) {
     document.querySelectorAll('#tabs .tab').forEach(function (x) { x.classList.toggle('active', x.dataset.tab === tabKey); });
     document.querySelectorAll('#domain-bazi .tab-page').forEach(function (p) { p.classList.toggle('active', p.id === 'page-' + tabKey); });
 }
+function isMobileViewport() {
+    return typeof window !== 'undefined' && typeof window.innerWidth === 'number' && window.innerWidth <= 768;
+}
+function setFormCollapsed(collapsed) {
+    var card = $('inputCard');
+    var btn = $('btnToggleForm');
+    if (!card) return;
+    card.classList.toggle('collapsed', !!collapsed);
+    if (btn) {
+        btn.textContent = collapsed ? '修改生辰 ▼' : '收起录入 ▲';
+        btn.setAttribute && btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+    }
+}
+function updateBirthSummary(f, report) {
+    var elSummary = $('birthSummaryText');
+    if (!elSummary || !f) return;
+    var who = f.name ? f.name + ' · ' : '';
+    var g = f.gender === 'female' ? '女' : '男';
+    var city = f.city ? ' · ' + f.city.split('（')[0] : '';
+    var gz = '';
+    if (report && report.pillars) {
+        gz = ' · ' + report.pillars.map(function (p) { return p.unknown ? '？？' : (p.gan + p.zhi); }).join(' ');
+    }
+    elSummary.textContent = who + g + ' · ' + (f.date || '') + (f.hourUnknown ? '（三柱）' : ' ' + (f.time || '')) + city + gz;
+}
 function switchDomain(domain) {
     document.querySelectorAll('#domainNav .domain-btn').forEach(function (b) { b.classList.toggle('active', b.dataset.domain === domain); });
     ['bazi', 'ziwei', 'luopan'].forEach(function (d) {
@@ -60,6 +85,12 @@ function switchDomain(domain) {
             panel.classList.toggle('active', d === domain);
         }
     });
+    if (isMobileViewport() && domain === 'luopan') {
+        setFormCollapsed(true);
+    }
+    if (isMobileViewport() && typeof window.scrollTo === 'function') {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
     window.dispatchEvent(new CustomEvent('app:domain', { detail: { domain: domain } }));
 }
 
@@ -262,8 +293,14 @@ function compute() {
     } else w.hidden = true;
 
     renderAll();
+    updateBirthSummary(f, report);
+    if (isMobileViewport()) setFormCollapsed(true);
     window.dispatchEvent(new CustomEvent('app:computed', { detail: { form: f, report: report, birth: birth } }));
-    $('chartBanner').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    var activeDomainPanel = document.querySelector('.domain-panel.active');
+    var scrollTarget = (!activeDomainPanel || activeDomainPanel.id === 'domain-bazi') ? $('chartBanner') : activeDomainPanel;
+    if (scrollTarget && typeof scrollTarget.scrollIntoView === 'function') {
+        scrollTarget.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
 }
 
 function renderAll() {
@@ -1367,6 +1404,7 @@ window.AppShared = {
     stars: stars,
     pct1: pct1,
     switchDomain: switchDomain,
+    setFormCollapsed: setFormCollapsed,
     computeAll: compute
 };
 
@@ -1374,6 +1412,15 @@ window.AppShared = {
 function init() {
     initForm();
     initTabs();
+    if ($('btnToggleForm')) {
+        $('btnToggleForm').addEventListener('click', function () {
+            var card = $('inputCard');
+            setFormCollapsed(!(card && card.classList.contains('collapsed')));
+        });
+    }
+    if ($('btnNowQuick')) {
+        $('btnNowQuick').addEventListener('click', function () { $('btnNowDemo').click(); });
+    }
     $('btnCompute').addEventListener('click', function (e) { e.preventDefault(); compute(); });
     $('btnSaveCase').addEventListener('click', saveCurrentCase);
     $('btnCases').addEventListener('click', openDrawer);
