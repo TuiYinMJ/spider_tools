@@ -158,21 +158,42 @@
         孤鸾: ['凶', '主婚恋孤清、配偶缘薄，宜晚婚，相处宜留彼此空间。'],
         八专: ['中', '干支同气专一，主性情执着、婚姻易有竞争，宜修包容。'],
         天罗: ['凶', '戌亥天罗，主困顿阻滞、官非缠身，行事宜守法度、忌冒险。'],
-        地网: ['凶', '辰巳地网，主羁绊束缚、谋事多阻，宜稳守、忌投机。']
+        地网: ['凶', '辰巳地网，主羁绊束缚、谋事多阻，宜稳守、忌投机。'],
+        天赦: ['吉', '皇恩大赦之星，主逢凶化吉、解厄消灾，遇官非病厄常有转机。'],
+        福星贵人: ['吉', '主福禄厚重、衣食无忧，一生少大起大落之困。'],
+        国印贵人: ['吉', '主掌权印、诚信守约、利公职与团队管理之权柄。'],
+        学堂: ['吉', '主聪明儒雅、利求学深造、专业认证与文字功名。'],
+        词馆: ['吉', '主辞章敏锐、文采出众，利公文、策划、学术与传播。'],
+        德秀贵人: ['吉', '主气度温润、仁厚聪慧，能以涵养化解戾气。'],
+        天厨贵人: ['吉', '食神禄地，主衣食丰足、有口福、善经营生活品质。'],
+        红艳: ['中', '主感性迷人、情愫细腻、异性缘强，宜守情感边界。'],
+        飞刃: ['凶', '羊刃对冲之支，主突发性压力、金属伤磕或急躁破耗。'],
+        血刃: ['凶', '主血光手术、外伤警示，逢冲刑之运宜注重安全防护。'],
+        丧门: ['凶', '主忧虑损耗或家中长辈安康留意，宜稳守避险。'],
+        吊客: ['凶', '主情绪低潮、奔波探望或琐碎破费，宜多关怀亲友。'],
+        四废: ['凶', '日柱临季节死绝之地，主怀才易阻、宜借外力或专业深耕破局。'],
+        十灵日: ['吉', '主灵性悟性极高，利艺术、心理学、术数与创新灵感。'],
+        日德: ['吉', '性情敦厚光明、福泽自持，忌行刑冲克破。'],
+        日贵: ['吉', '日坐天乙贵人，主人品端正、得配偶或贵人暗助。'],
+        金神: ['中', '性情刚烈决断，入火乡或制伏得宜则威权显赫。'],
+        三奇贵人: ['吉', '天地人三奇顺布，主格局奇特、才识超群、机遇非常。']
     };
 
     /* 神煞分级：上吉 / 中吉 / 中性 / 中性偏凶 / 中凶，供 UI 分层展示 */
     var SHENSHA_TIER = {
-        天乙贵人: '上吉', 天德贵人: '上吉', 月德贵人: '上吉',
+        天乙贵人: '上吉', 天德贵人: '上吉', 月德贵人: '上吉', 天赦: '上吉', 三奇贵人: '上吉',
         文昌贵人: '中吉', 太极贵人: '中吉', 禄神: '中吉', 金舆: '中吉', 红鸾: '中吉', 天喜: '中吉', 将星: '中吉', 天医: '中吉',
-        桃花: '中性', 驿马: '中性', 华盖: '中性',
-        孤辰: '中性偏凶', 寡宿: '中性偏凶', 八专: '中性偏凶', 魁罡: '中性', 阴阳差错: '中凶',
-        羊刃: '中凶', 劫煞: '中凶', 灾煞: '中凶', 亡神: '中凶', 十恶大败: '中凶', 流霞: '中凶', 孤鸾: '中凶', 天罗: '中凶', 地网: '中凶'
+        福星贵人: '中吉', 国印贵人: '中吉', 学堂: '中吉', 词馆: '中吉', 德秀贵人: '中吉', 天厨贵人: '中吉', 十灵日: '中吉', 日德: '中吉', 日贵: '中吉',
+        桃花: '中性', 驿马: '中性', 华盖: '中性', 魁罡: '中性', 红艳: '中性', 金神: '中性',
+        孤辰: '中性偏凶', 寡宿: '中性偏凶', 八专: '中性偏凶', 四废: '中性偏凶',
+        阴阳差错: '中凶', 羊刃: '中凶', 飞刃: '中凶', 血刃: '中凶', 劫煞: '中凶', 灾煞: '中凶', 亡神: '中凶',
+        十恶大败: '中凶', 流霞: '中凶', 孤鸾: '中凶', 天罗: '中凶', 地网: '中凶', 丧门: '中凶', 吊客: '中凶'
     };
 
     var LIU_CHONG = [['子', '午'], ['丑', '未'], ['寅', '申'], ['卯', '酉'], ['辰', '戌'], ['巳', '亥']];
     var LIU_HE = [['子', '丑', '土'], ['寅', '亥', '木'], ['卯', '戌', '火'], ['辰', '酉', '金'], ['巳', '申', '水'], ['午', '未', '土']];
     var LIU_HAI = [['子', '未'], ['丑', '午'], ['寅', '巳'], ['卯', '辰'], ['申', '亥'], ['酉', '戌']];
+    var LIU_PO = [['子', '酉'], ['卯', '午'], ['辰', '丑'], ['戌', '未'], ['寅', '亥'], ['巳', '申']];
     var AN_HE = [['子', '巳'], ['寅', '丑'], ['卯', '申'], ['午', '亥']];
     var GAN_HE = [['甲', '己', '土'], ['乙', '庚', '金'], ['丙', '辛', '水'], ['丁', '壬', '木'], ['戊', '癸', '火']];
     var GAN_CHONG = [['甲', '庚'], ['乙', '辛'], ['丙', '壬'], ['丁', '癸']];
@@ -1357,6 +1378,11 @@
                     rel('地支六害', a.zhi + b.zhi, keys, a.zhi + b.zhi + '相害，主暗耗与误会');
                 }
             });
+            LIU_PO.forEach(function (h) {
+                if ((a.zhi === h[0] && b.zhi === h[1]) || (a.zhi === h[1] && b.zhi === h[0])) {
+                    rel('地支六破', a.zhi + b.zhi, keys, a.zhi + b.zhi + '相破，主内部损耗与计划暗裂');
+                }
+            });
             AN_HE.forEach(function (h) {
                 if ((a.zhi === h[0] && b.zhi === h[1]) || (a.zhi === h[1] && b.zhi === h[0])) {
                     rel('地支暗合', a.zhi + b.zhi, keys, a.zhi + b.zhi + '暗合，主暗中牵引与消耗');
@@ -1367,6 +1393,37 @@
                     rel('地支相刑', a.zhi + b.zhi, keys, a.zhi + b.zhi + '相刑，主摩擦与内耗');
                 }
             });
+            var ganHeHit = GAN_HE.some(function (h) {
+                return (a.gan === h[0] && b.gan === h[1]) || (a.gan === h[1] && b.gan === h[0]);
+            });
+            var zhiHeHit = LIU_HE.some(function (h) {
+                return (a.zhi === h[0] && b.zhi === h[1]) || (a.zhi === h[1] && b.zhi === h[0]);
+            });
+            if (ganHeHit && zhiHeHit) {
+                rel('天合地合', a.ganzhi + '·' + b.ganzhi, keys, '天地鸳鸯合，两柱情意相通、契合力极强');
+            }
+            var ganChongHit = GAN_CHONG.some(function (h) {
+                return (a.gan === h[0] && b.gan === h[1]) || (a.gan === h[1] && b.gan === h[0]);
+            });
+            var zhiChongHit = LIU_CHONG.some(function (h) {
+                return (a.zhi === h[0] && b.zhi === h[1]) || (a.zhi === h[1] && b.zhi === h[0]);
+            });
+            if (ganChongHit && zhiChongHit) {
+                rel('天克地冲', a.ganzhi + '↔' + b.ganzhi, keys, '天克地冲（反吟），宫位间剧烈对冲变动');
+            } else if (a.gan === b.gan && zhiChongHit) {
+                rel('天比地冲', a.ganzhi + '↔' + b.ganzhi, keys, '天干比和而地支相冲，同根相争、外表和谐内里动荡');
+            }
+        });
+
+        /* 争合（妒合）检测：同一天干与两处异干相合 */
+        var ganHePairs = out.filter(function (r) { return r.type === '天干五合'; });
+        ganHePairs.forEach(function (r) {
+            var countA = ganHePairs.filter(function (x) { return x.keys.indexOf(r.keys[0]) !== -1; }).length;
+            var countB = ganHePairs.filter(function (x) { return x.keys.indexOf(r.keys[1]) !== -1; }).length;
+            if (countA >= 2 || countB >= 2) {
+                r.jealous = true;
+                r.note += '（逢争合/妒合，难真化）';
+            }
         });
 
         /* 三合、三会、半合 */
@@ -1502,19 +1559,39 @@
                 scaleBranch(a, 0.92);
                 scaleBranch(b, 0.92);
                 r.effect = '相害，双方地支力量×0.92';
+            } else if (r.type === '地支六破') {
+                var alreadyScaled = relations.some(function (x) {
+                    return (x.type === '地支六合' || x.type === '地支相刑' || x.type === '地支六冲')
+                        && x.keys.indexOf(r.keys[0]) !== -1 && x.keys.indexOf(r.keys[1]) !== -1;
+                });
+                if (!alreadyScaled) {
+                    scaleBranch(a, 0.96);
+                    scaleBranch(b, 0.96);
+                    r.effect = '相破，双方地支力量×0.96';
+                } else {
+                    r.effect = '兼见相破，主内部损耗与计划暗裂';
+                }
+            } else if (r.type === '天合地合') {
+                r.effect = '天地鸳鸯合，干支双合情意贯通';
+            } else if (r.type === '天克地冲') {
+                r.effect = '天克地冲（反吟），宫位对冲显著';
+            } else if (r.type === '天比地冲') {
+                r.effect = '天比地冲，外表同气而内基相冲';
             } else if (r.type === '天干五合') {
+                var adjacent = topoDistance(a.key, b.key) >= 0.85;
+                var noteExtra = (r.jealous ? '、兼逢争合' : '') + (!adjacent ? '、隔柱遥合' : '');
                 if (monthSupportsElement(chart, r.targetElement)) {
                     var gp = (a.ganPower + b.ganPower) * 0.08;
                     a.ganPower *= 0.90;
                     b.ganPower *= 0.90;
                     addExtra(r.targetElement, gp);
-                    r.transformed = true;
-                    r.effect = '真合化' + r.targetElement + '（月令化神得助），双方天干×0.90，' + r.targetElement + '得气+' + round2(gp);
+                    r.transformed = !r.jealous && adjacent;
+                    r.effect = (r.transformed ? '真合化' : '合化引气') + r.targetElement + '（月令化神得助' + noteExtra + '），双方天干×0.90，' + r.targetElement + '得气+' + round2(gp);
                 } else {
                     a.ganPower *= P.bindFactor;
                     b.ganPower *= P.bindFactor;
                     r.transformed = false;
-                    r.effect = '天干合绊（化神无月令支持），双方天干各减力' + Math.round((1 - P.bindFactor) * 100) + '%，不化' + r.targetElement;
+                    r.effect = '天干合绊（化神无月令支持' + noteExtra + '），双方天干各减力' + Math.round((1 - P.bindFactor) * 100) + '%，不化' + r.targetElement;
                 }
             } else if (r.type === '天干相冲') {
                 a.ganPower *= 0.88;
@@ -1524,6 +1601,19 @@
                 scaleBranch(a, 0.94);
                 scaleBranch(b, 0.94);
                 r.effect = '相刑，双方地支力量×0.94';
+            }
+        });
+
+        /* 合冲并见检测（贪合解冲 / 冲开合局标注） */
+        var boundKeys = {};
+        relations.forEach(function (r) {
+            if (r.type === '地支六合' || r.type === '三合局' || r.type === '半合局' || r.type === '三会局') {
+                r.keys.forEach(function (k) { boundKeys[k] = true; });
+            }
+        });
+        relations.forEach(function (r) {
+            if (r.type === '地支六冲' && (boundKeys[r.keys[0]] || boundKeys[r.keys[1]])) {
+                r.effect += '（合冲并见：贪合减冲或冲开合局）';
             }
         });
 
@@ -1827,8 +1917,34 @@
         }
         strength.special = special;
 
+        var subName = name;
+        if (name === '专旺格') {
+            var zwSub = { 木: '曲直仁寿格', 火: '炎上格', 土: '稼穑格', 金: '从革格', 水: '润下格' };
+            subName = '专旺格 · ' + (zwSub[chart.dayWx] || '');
+        } else if (name === '化气格' && huaElement) {
+            subName = '化气格 · 化' + huaElement + '格';
+        }
+        var shunMap = {
+            正官格: { mode: '顺用', xiang: '财星、印星', ji: '伤官' },
+            正财格: { mode: '顺用', xiang: '食伤、官星', ji: '比劫' },
+            偏财格: { mode: '顺用', xiang: '食伤、官杀', ji: '比劫' },
+            正印格: { mode: '顺用', xiang: '官杀、比劫', ji: '财星' },
+            食神格: { mode: '顺用', xiang: '财星、比劫', ji: '偏印（枭神）' },
+            七杀格: { mode: '逆用', xiang: '食神制杀 / 印星化杀', ji: '财党杀（身弱尤忌）' },
+            伤官格: { mode: '逆用', xiang: '印星佩印 / 财星生发', ji: '正官（无财通关则见官为祸）' },
+            偏印格: { mode: '逆用', xiang: '财星制枭 / 食神泄秀', ji: '食神无财护' },
+            建禄格: { mode: '透用', xiang: '官杀、财星、食伤', ji: '比劫重重' },
+            阳刃格: { mode: '逆用', xiang: '七杀（羊刃架杀）/ 正官制刃', ji: '刃旺无制逢冲' },
+            月劫格: { mode: '逆用', xiang: '官杀制劫、食伤化劫生财', ji: '比劫夺财' }
+        };
+        var ruleInfo = shunMap[name] || { mode: '顺势', xiang: '顺其旺势之神', ji: '逆势破格之神' };
+
         return {
             name: name,
+            subName: subName,
+            shunNi: ruleInfo.mode,
+            xiangShen: ruleInfo.xiang,
+            jiShen: ruleInfo.ji,
             mainShishen: monthMainSS,
             basisGan: basisGan,
             basis: basis,
@@ -2785,6 +2901,77 @@
             add('地网', pillars.filter(function (p) { return p.zhi === '辰' || p.zhi === '巳'; }).map(function (p) { return p.key; }));
         }
 
+        /* 扩展神煞：天赦、福星、国印、学堂、词馆、德秀、天厨、红艳、飞刃、血刃、丧门、吊客、四废、十灵、日德、日贵、金神、三奇 */
+        var season = seasonName(monthZhi);
+        var dayGz = pillars[2].ganzhi;
+        if ((season === '春季' && dayGz === '戊寅') || (season === '夏季' && dayGz === '甲午')
+            || (season === '秋季' && dayGz === '戊申') || (season === '冬季' && dayGz === '甲子')) {
+            add('天赦', ['day']);
+        }
+        var fuXing = {
+            甲: ['寅', '子'], 丙: ['寅', '子'], 乙: ['卯', '丑'], 癸: ['卯', '丑'],
+            戊: ['申'], 己: ['未'], 丁: ['亥'], 庚: ['午'], 辛: ['巳'], 壬: ['辰']
+        };
+        uniq([yearGan, dayGan]).forEach(function (g) {
+            (fuXing[g] || []).forEach(function (z) { add('福星贵人', byZhi(z)); });
+        });
+        var guoYin = { 甲: '戌', 乙: '亥', 丙: '丑', 丁: '寅', 戊: '丑', 己: '寅', 庚: '辰', 辛: '巳', 壬: '未', 癸: '申' };
+        uniq([yearGan, dayGan]).forEach(function (g) { add('国印贵人', byZhi(guoYin[g])); });
+
+        var xueTangZhi = { 金: '巳', 木: '亥', 水: '申', 土: '申', 火: '寅' }[yearNayinWx];
+        if (xueTangZhi) add('学堂', byZhi(xueTangZhi));
+        var ciGuanGz = { 甲: '庚寅', 乙: '辛卯', 丙: '乙巳', 丁: '戊午', 戊: '丁巳', 己: '庚午', 庚: '壬申', 辛: '癸酉', 壬: '癸亥', 癸: '壬子' };
+        pillars.forEach(function (p) {
+            if (p.ganzhi === ciGuanGz[dayGan] || p.ganzhi === ciGuanGz[yearGan]) add('词馆', [p.key]);
+        });
+
+        var deXiu = {
+            寅午戌: ['丙', '丁', '戊', '癸'],
+            申子辰: ['壬', '癸', '戊', '己'],
+            巳酉丑: ['庚', '辛', '乙'],
+            亥卯未: ['甲', '乙', '丁', '壬']
+        };
+        var dxGroup = branchGroup(monthZhi);
+        if (dxGroup && deXiu[dxGroup]) {
+            var hitDx = pillars.filter(function (p) { return deXiu[dxGroup].indexOf(p.gan) !== -1; });
+            if (hitDx.length >= 2) add('德秀贵人', hitDx.map(function (p) { return p.key; }));
+        }
+        var tianChu = { 甲: '巳', 乙: '午', 丙: '巳', 丁: '午', 戊: '申', 己: '酉', 庚: '亥', 辛: '子', 壬: '寅', 癸: '卯' };
+        uniq([yearGan, dayGan]).forEach(function (g) { add('天厨贵人', byZhi(tianChu[g])); });
+
+        var hongYan = { 甲: '午', 乙: '午', 丙: '寅', 丁: '未', 戊: '辰', 己: '辰', 庚: '戌', 辛: '酉', 壬: '子', 癸: '申' };
+        add('红艳', byZhi(hongYan[dayGan]));
+
+        var blade = bladeZhi(dayGan);
+        if (blade) add('飞刃', byZhi(ZHI[(ZHI.indexOf(blade) + 6) % 12]));
+
+        var xueRen = { 寅: '丑', 卯: '未', 辰: '寅', 巳: '申', 午: '卯', 未: '酉', 申: '辰', 酉: '戌', 戌: '巳', 亥: '亥', 子: '午', 丑: '子' };
+        add('血刃', byZhi(xueRen[monthZhi]));
+
+        var yi = ZHI.indexOf(yearZhi);
+        add('丧门', byZhi(ZHI[(yi + 2) % 12]));
+        add('吊客', byZhi(ZHI[(yi + 10) % 12]));
+
+        if ((season === '春季' && (dayGz === '庚申' || dayGz === '辛酉'))
+            || (season === '夏季' && (dayGz === '壬子' || dayGz === '癸亥'))
+            || (season === '秋季' && (dayGz === '甲寅' || dayGz === '乙卯'))
+            || (season === '冬季' && (dayGz === '丙午' || dayGz === '丁巳'))) {
+            add('四废', ['day']);
+        }
+        if (['甲辰', '乙亥', '丙辰', '丁酉', '戊午', '庚戌', '庚寅', '辛亥', '壬寅', '癸未'].indexOf(dayGz) !== -1) add('十灵日', ['day']);
+        if (['甲寅', '丙辰', '戊辰', '庚辰', '壬戌'].indexOf(dayGz) !== -1) add('日德', ['day']);
+        if (['丁酉', '丁亥', '癸卯', '癸巳'].indexOf(dayGz) !== -1) add('日贵', ['day']);
+        pillars.forEach(function (p) {
+            if ((p.key === 'day' || p.key === 'hour') && ['乙丑', '己巳', '癸酉'].indexOf(p.ganzhi) !== -1) add('金神', [p.key]);
+        });
+        if (pillars.length >= 3) {
+            var g3a = pillars[0].gan + pillars[1].gan + pillars[2].gan;
+            var g3b = pillars.length >= 4 ? pillars[1].gan + pillars[2].gan + pillars[3].gan : '';
+            var sanQiList = ['甲戊庚', '乙丙丁', '壬癸辛'];
+            if (sanQiList.indexOf(g3a) !== -1) add('三奇贵人', ['year', 'month', 'day']);
+            if (g3b && sanQiList.indexOf(g3b) !== -1) add('三奇贵人', ['month', 'day', 'hour']);
+        }
+
         var present = uniq([].concat(result.year, result.month, result.day, result.hour));
         var dict = {};
         present.forEach(function (name) {
@@ -3055,6 +3242,13 @@
         var relations = detectRelations(all).filter(function (r) {
             return r.keys.indexOf('luck') !== -1;
         });
+        /* 动态合化判定：月令或大运/岁运自身支撑化神方论真化，否则为合绊 */
+        relations.forEach(function (r) {
+            if (r.targetElement) {
+                var luckSupport = ZHI_WX[zhi] === r.targetElement || (dyPillar && ZHI_WX[dyPillar.zhi] === r.targetElement);
+                r.transformed = !r.jealous && (monthSupportsElement(chart, r.targetElement) || luckSupport);
+            }
+        });
         var gods = natalGods(chart);
         var sameNatal = activePillars(chart).filter(function (p) { return p.zhi === zhi; }).length;
         if (SELF_XING.indexOf(zhi) !== -1 && sameNatal >= 1) {
@@ -3066,11 +3260,47 @@
                 + (fireBad ? '火炎土燥为忌，需防精神内耗与盲目投资' : '同气内耗，宜稳守节奏'));
         }
 
+        /* 特殊格局与假从格岁运破格 / 成真校验 */
+        var sp = yongshen.special || '';
+        var dayWx = chart.dayWx, resWx = WX_SHENG_BY[dayWx];
+        if (sp) {
+            var rootInZhi = CANG[zhi].some(function (c) { return c.wx === dayWx && c.ratio >= 0.5; });
+            if (sp.indexOf('假从') === 0) {
+                if (ganWx === dayWx || ganWx === resWx || rootInZhi) {
+                    score -= 10;
+                    notes.push(label + '助起日主/微根，' + sp + '易见破从还原之波动，防反复折腾');
+                } else if (yongshen.favorable.indexOf(zhiWx) !== -1) {
+                    score += 6;
+                    notes.push(label + '克去微根病神，' + sp + '假从成真，顺势得发');
+                }
+            } else if ((sp === '从财格' || sp === '从杀格' || sp === '从儿格') && (rootInZhi || (ganWx === resWx && zhiWx === resWx))) {
+                score -= 12;
+                notes.push(label + '见比劫强根或印旺逆势，防破从格生波折');
+            }
+        }
+
+        /* 空亡填空与冲空则实 */
+        if (chart.kongWang && chart.kongWang.length) {
+            if (chart.kongWang.indexOf(zhi) !== -1) {
+                var kwPref = elementPreference(zhiWx, yongshen);
+                score += kwPref >= 0 ? 4 : -4;
+                notes.push(label + zhi + '填实原局日空，' + (kwPref >= 0 ? '喜用填实可落地成事' : '忌神填实宜防隐忧显化'));
+            }
+            activePillars(chart).forEach(function (p) {
+                if (chart.kongWang.indexOf(p.zhi) !== -1 && LIU_CHONG.some(function (h) {
+                    return (h[0] === zhi && h[1] === p.zhi) || (h[1] === zhi && h[0] === p.zhi);
+                })) {
+                    var pPref = elementPreference(p.zhiWx, yongshen);
+                    score += pPref >= 0 ? 5 : -3;
+                    notes.push(label + zhi + '冲实' + p.name + p.zhi + '（冲空则实），该宫之事加速应验');
+                }
+            });
+        }
+
         relations.forEach(function (r) {
             var isDay = r.keys.indexOf('day') !== -1;
             var isMonth = r.keys.indexOf('month') !== -1;
             var isYear = r.keys.indexOf('year') !== -1;
-            var isHour = r.keys.indexOf('hour') !== -1;
             var hasYun = r.keys.indexOf('dayun') !== -1;
             var hasLuck = r.keys.indexOf('luck') !== -1;
             var relLabel = hasYun && hasLuck ? '岁运' : (hasYun ? '大运' : label);
@@ -3082,12 +3312,12 @@
                     : relLabel + r.pair + '冲' + pos + '，主变动、关系或环境调整');
             } else if (r.type === '地支六合') {
                 var good = elementPreference(r.targetElement, yongshen) >= 0;
-                score += good ? 7 : -4;
-                notes.push(relLabel + r.pair + '合' + pos + '，' + (r.transformed === false ? '合而不化，' : '') + (good ? '利合作与人缘' : '合中带耗，需防牵连'));
+                score += r.transformed ? (good ? 8 : -5) : (good ? 5 : -3);
+                notes.push(relLabel + r.pair + '合' + pos + '，' + (r.transformed === false ? '合而不化，' : '化' + r.targetElement + '，') + (good ? '利合作与人缘' : '合中带耗，需防牵连'));
             } else if (r.type === '三合局' || r.type === '三会局' || r.type === '半合局') {
                 var gp = elementPreference(r.targetElement, yongshen);
-                score += gp * 9;
-                notes.push(relLabel + r.pair + (r.transformed === false ? '合而不化' : '成') + r.targetElement + '局，' + (gp > 0 ? '助起喜用' : '助起忌神'));
+                score += gp * (r.transformed ? 9.5 : 5.5);
+                notes.push(relLabel + r.pair + (r.transformed === false ? '半合/合绊' : '成') + r.targetElement + '局，' + (gp > 0 ? '助起喜用' : '助起忌神'));
             } else if (r.type === '拱合局') {
                 var ga = elementPreference(r.targetElement, yongshen);
                 score += ga * 5;
@@ -3100,13 +3330,16 @@
             } else if (r.type === '地支六害') {
                 score -= 5;
                 notes.push(relLabel + r.pair + '相害，防暗耗与误会');
+            } else if (r.type === '地支六破') {
+                score -= 3;
+                notes.push(relLabel + r.pair + '相破，防内部裂隙或计划小折');
             } else if (r.type === '地支暗合') {
                 score -= 4;
                 notes.push(relLabel + r.pair + '暗合，暗中牵引，需防隐性消耗');
             } else if (r.type === '天干五合') {
                 var gh = elementPreference(r.targetElement, yongshen) >= 0;
                 score += gh ? 4 : -3;
-                notes.push(relLabel + r.pair + '天干相合，' + (r.transformed === false ? '合而不化，' : '') + (gh ? '利合作' : '合化助忌'));
+                notes.push(relLabel + r.pair + '天干相合，' + (r.transformed === false ? '合而不化，' : '合化' + r.targetElement + '，') + (gh ? '利合作' : '合化助忌'));
             } else if (r.type === '天干相冲') {
                 score -= 5;
                 notes.push(relLabel + r.pair + '天干相冲，易有口舌与反复');
@@ -3274,13 +3507,26 @@
         var days = Math.abs(target.ts - chart.ts) / 86400000;
         var totalMonths = days * 4;
         var startYears = Math.floor(totalMonths / 12);
-        var startMonths = Math.floor(totalMonths % 12);
-        var startDays = Math.round((totalMonths % 1) * 30);
-        var startTs = addCalendar(chart.ts, startYears, startMonths, startDays);
+        var remMonths = totalMonths % 12;
+        var startMonths = Math.floor(remMonths);
+        var remDaysFloat = (remMonths - startMonths) * 30;
+        var startDays = Math.floor(remDaysFloat);
+        var startHours = Math.round((remDaysFloat - startDays) * 24);
+        if (startHours >= 24) { startDays += 1; startHours -= 24; }
+        if (startDays >= 30) { startMonths += 1; startDays -= 30; }
+        if (startMonths >= 12) { startYears += 1; startMonths -= 12; }
+
+        var startTs = addCalendar(chart.ts, startYears, startMonths, startDays) + startHours * 3600000;
         var monthGanIdx = GAN.indexOf(chart.monthGan);
         var monthZhiIdx = ZHI.indexOf(chart.monthZhi);
         var now = Date.now();
+        var birthYear = chart.birth.year;
         var list = [];
+
+        var handoverDateObj = bjDate(startTs);
+        var handoverStem = GAN[mod(handoverDateObj.getUTCFullYear() - 4, 10)];
+        var handoverPartner = GAN[(GAN.indexOf(handoverStem) + 5) % 10];
+        var handoverRule = '每逢 ' + handoverStem + '、' + handoverPartner + ' 年 ' + fmtDate(startTs).slice(5) + ' 前后交脱大运';
 
         for (var k = 0; k < 10; k++) {
             var offset = forward ? (k + 1) : -(k + 1);
@@ -3293,6 +3539,11 @@
                 dayunGanzhi: gan + zhi
             });
             var yunGz = gan + zhi;
+            var yStartYear = bjDate(yunStart).getUTCFullYear();
+            var yEndYear = bjDate(yunEnd).getUTCFullYear() - 1;
+            var cang = CANG[zhi].map(function (item) {
+                return { gan: item[0], wx: GAN_WX[item[0]], ratio: item[1], tenGod: tenGod(chart.dayGan, item[0]) };
+            });
             list.push({
                 index: k + 1,
                 ganzhi: yunGz,
@@ -3300,15 +3551,21 @@
                 zhi: zhi,
                 ganWx: GAN_WX[gan],
                 zhiWx: ZHI_WX[zhi],
+                cang: cang,
                 ageStart: startYears + k * 10,
                 ageEnd: startYears + k * 10 + 9,
-                yearStart: bjDate(yunStart).getUTCFullYear(),
-                yearEnd: bjDate(yunEnd).getUTCFullYear() - 1,
+                nominalAgeStart: yStartYear - birthYear + 1,
+                nominalAgeEnd: yEndYear - birthYear + 1,
+                yearStart: yStartYear,
+                yearEnd: yEndYear,
+                startTs: yunStart,
+                endTs: yunEnd,
                 dateStart: fmtDate(yunStart),
                 dateEnd: fmtDate(yunEnd),
                 shishen: tenGod(chart.dayGan, gan),
                 zhiShishen: tenGod(chart.dayGan, CANG[zhi][0][0]),
                 xingYun: changSheng(chart.dayGan, zhi),
+                ziZuo: changSheng(gan, zhi),
                 nayin: NAYIN[Math.floor(sixtyIndex(gan, zhi) / 2)],
                 shensha: luckShenSha(chart, zhi),
                 score: luck.score,
@@ -3323,11 +3580,17 @@
         return {
             direction: forward ? '顺排' : '逆排',
             directionReason: (yearYang ? '阳年' : '阴年') + (male ? '男命' : '女命') + '，' + (forward ? '顺排' : '逆排'),
+            targetJie: target.name,
+            targetJieTime: fmtDateTime(target.ts),
+            daysToJie: round2(days),
             startYears: startYears,
             startMonths: startMonths,
             startDays: startDays,
-            startText: startYears + '岁' + startMonths + '个月',
+            startHours: startHours,
+            startText: startYears + '岁' + startMonths + '个月' + (startDays ? startDays + '天' : ''),
             startDate: fmtDate(startTs),
+            startTs: startTs,
+            handoverRule: handoverRule,
             list: list,
             currentIndex: (function () {
                 for (var i2 = 0; i2 < list.length; i2++) if (list[i2].isCurrent) return i2;
@@ -3336,52 +3599,113 @@
         };
     }
 
-    function computeLiuNian(chart, model, yongshen, strength, dayun) {
-        var currentYear = bjDate(Date.now()).getUTCFullYear();
-        var birthYear = chart.birth.year;
-        var list = [];
-        var natal = natalGods(chart);
+    function matchDaYunByTs(dayun, ts) {
+        if (!dayun || !dayun.list || !dayun.list.length) return null;
+        for (var i = 0; i < dayun.list.length; i++) {
+            var dy = dayun.list[i];
+            if (dy.startTs != null && dy.endTs != null) {
+                if (ts >= dy.startTs && ts < dy.endTs) return dy;
+            }
+        }
+        return null;
+    }
 
-        /* 全流年：自出生年起至未来九年，过去流年供复盘回测 */
-        for (var year = birthYear; year <= currentYear + 9; year++) {
-            var gan = GAN[mod(year - 4, 10)];
-            var zhi = ZHI[mod(year - 4, 12)];
-            var currentYun = null;
+    function computeSingleLiuNian(chart, model, yongshen, strength, dayun, year, currentYear) {
+        var birthYear = chart.birth.year;
+        var gan = GAN[mod(year - 4, 10)];
+        var zhi = ZHI[mod(year - 4, 12)];
+        var lichunStart = solarTermTs(year, 315);
+        var lichunEnd = solarTermTs(year + 1, 315);
+        var midTs = (lichunStart + lichunEnd) / 2;
+        var currentYun = matchDaYunByTs(dayun, midTs);
+        if (!currentYun && midTs >= dayun.startTs) {
             for (var i = 0; i < dayun.list.length; i++) {
                 if (year >= dayun.list[i].yearStart && year <= dayun.list[i].yearEnd) {
                     currentYun = dayun.list[i];
                     break;
                 }
             }
-            var luck = scoreLuck(chart, model, yongshen, strength, gan, zhi, {
-                label: '流年',
-                dayunGanzhi: currentYun ? currentYun.ganzhi : ''
-            });
-            var gz = gan + zhi;
+        }
+        var handoverYun = null;
+        for (var k = 0; k < dayun.list.length; k++) {
+            if (dayun.list[k].startTs >= lichunStart && dayun.list[k].startTs < lichunEnd) {
+                handoverYun = dayun.list[k];
+                break;
+            }
+        }
+        var luck = scoreLuck(chart, model, yongshen, strength, gan, zhi, {
+            label: '流年',
+            dayunGanzhi: currentYun ? currentYun.ganzhi : ''
+        });
+        var notes = luck.notes.slice();
+        if (handoverYun) {
+            notes.unshift('交运之年：' + fmtDate(handoverYun.startTs) + ' 交入 ' + handoverYun.ganzhi + ' 大运（顺逆交替常主变动）');
+        }
+        var gz = gan + zhi;
+        return {
+            year: year,
+            age: year - birthYear + 1,
+            ganzhi: gz,
+            gan: gan,
+            zhi: zhi,
+            ganWx: GAN_WX[gan],
+            zhiWx: ZHI_WX[zhi],
+            shishen: tenGod(chart.dayGan, gan),
+            zhiShishen: tenGod(chart.dayGan, CANG[zhi][0][0]),
+            dayunGanzhi: currentYun ? currentYun.ganzhi : '未起运',
+            isHandoverYear: !!handoverYun,
+            handoverNote: handoverYun ? ('本年 ' + fmtDate(handoverYun.startTs) + ' 交入' + handoverYun.ganzhi + '运') : '',
+            xingYun: changSheng(chart.dayGan, zhi),
+            nayin: NAYIN[Math.floor(sixtyIndex(gan, zhi) / 2)],
+            shensha: luckShenSha(chart, zhi),
+            score: luck.score,
+            level: luck.level,
+            levelKey: luck.levelKey,
+            stars: luck.stars,
+            notes: uniq(notes),
+            isCurrent: year === currentYear,
+            isPast: year < currentYear
+        };
+    }
+
+    function computeLiuNian(chart, model, yongshen, strength, dayun) {
+        var currentYear = bjDate(Date.now()).getUTCFullYear();
+        var birthYear = chart.birth.year;
+        var list = [];
+        for (var year = birthYear; year <= currentYear + 9; year++) {
+            list.push(computeSingleLiuNian(chart, model, yongshen, strength, dayun, year, currentYear));
+        }
+        return list;
+    }
+
+    function computeFullLifeCurve(chart, model, yongshen, strength, dayun) {
+        var currentYear = bjDate(Date.now()).getUTCFullYear();
+        var birthYear = chart.birth.year;
+        var list = [];
+        for (var i = 0; i < 90; i++) {
+            var y = birthYear + i;
+            if (y > 2100) break;
+            var n = computeSingleLiuNian(chart, model, yongshen, strength, dayun, y, currentYear);
             list.push({
-                year: year,
-                age: year - birthYear + 1,
-                ganzhi: gz,
-                gan: gan,
-                zhi: zhi,
-                ganWx: GAN_WX[gan],
-                zhiWx: ZHI_WX[zhi],
-                shishen: tenGod(chart.dayGan, gan),
-                zhiShishen: tenGod(chart.dayGan, CANG[zhi][0][0]),
-                dayunGanzhi: currentYun ? currentYun.ganzhi : '未起运',
-                xingYun: changSheng(chart.dayGan, zhi),
-                shensha: luckShenSha(chart, zhi),
-                score: luck.score,
-                level: luck.level,
-                levelKey: luck.levelKey,
-                stars: luck.stars,
-                notes: uniq(luck.notes),
-                isCurrent: year === currentYear,
-                isPast: year < currentYear
+                year: n.year,
+                age: n.age,
+                ganzhi: n.ganzhi,
+                dayunGanzhi: n.dayunGanzhi,
+                score: n.score,
+                level: n.level,
+                levelKey: n.levelKey,
+                isHandoverYear: n.isHandoverYear
             });
         }
         return list;
     }
+
+    var MONTH_TERMS = [
+        { name: '立春', lon: 315 }, { name: '惊蛰', lon: 345 }, { name: '清明', lon: 15 },
+        { name: '立夏', lon: 45 }, { name: '芒种', lon: 75 }, { name: '小暑', lon: 105 },
+        { name: '立秋', lon: 135 }, { name: '白露', lon: 165 }, { name: '寒露', lon: 195 },
+        { name: '立冬', lon: 225 }, { name: '大雪', lon: 255 }, { name: '小寒', lon: 285 }
+    ];
 
     function computeLiuYue(chart, model, yongshen, strength, dayun, targetYear) {
         var nowYear = targetYear || bjDate(Date.now()).getUTCFullYear();
@@ -3389,33 +3713,26 @@
         var yearGz = yearGan + ZHI[mod(nowYear - 4, 12)];
         var now = Date.now();
         var list = [];
-        var monthTerms = [
-            { name: '立春', lon: 315 }, { name: '惊蛰', lon: 345 }, { name: '清明', lon: 15 },
-            { name: '立夏', lon: 45 }, { name: '芒种', lon: 75 }, { name: '小暑', lon: 105 },
-            { name: '立秋', lon: 135 }, { name: '白露', lon: 165 }, { name: '寒露', lon: 195 },
-            { name: '立冬', lon: 225 }, { name: '大雪', lon: 255 }, { name: '小寒', lon: 285 }
-        ];
         for (var i = 0; i < 12; i++) {
             var startYear = i === 11 ? nowYear + 1 : nowYear;
-            var startTs = solarTermTs(startYear, monthTerms[i].lon);
-            var endTerm = monthTerms[(i + 1) % 12];
+            var startTs = solarTermTs(startYear, MONTH_TERMS[i].lon);
+            var endTerm = MONTH_TERMS[(i + 1) % 12];
             var endYear = i >= 10 ? nowYear + 1 : nowYear;
             var endTs = solarTermTs(endYear, endTerm.lon);
             var gan = GAN[(YIN_START[yearGan] + i) % 10];
             var zhi = ZHI[(i + 2) % 12];
-            var currentYun = null;
-            var y = bjDate(startTs).getUTCFullYear();
-            dayun.list.forEach(function (dy) {
-                if (y >= dy.yearStart && y <= dy.yearEnd) currentYun = dy;
-            });
+            var midTs = (startTs + endTs) / 2;
+            var currentYun = matchDaYunByTs(dayun, midTs);
             var luck = scoreLuck(chart, model, yongshen, strength, gan, zhi, {
                 label: '流月',
                 dayunGanzhi: currentYun ? currentYun.ganzhi : ''
             });
             list.push({
                 index: i + 1,
+                monthIndex: i,
+                year: nowYear,
                 month: zhi + '月',
-                jieqi: monthTerms[i].name,
+                jieqi: MONTH_TERMS[i].name,
                 ganzhi: gan + zhi,
                 gan: gan,
                 zhi: zhi,
@@ -3425,6 +3742,8 @@
                 zhiShishen: tenGod(chart.dayGan, CANG[zhi][0][0]),
                 xingYun: changSheng(chart.dayGan, zhi),
                 shensha: luckShenSha(chart, zhi),
+                startTs: startTs,
+                endTs: endTs,
                 start: fmtDateTime(startTs),
                 end: fmtDateTime(endTs),
                 dayunGanzhi: currentYun ? currentYun.ganzhi : '未起运',
@@ -3437,6 +3756,472 @@
             });
         }
         return { year: nowYear, yearGanzhi: yearGz, list: list };
+    }
+
+    var JIAN_CHU_12 = [
+        ['建', '平', '健旺之日，宜出行、上任、立约，忌动土开仓'],
+        ['除', '吉', '除旧布新，宜扫舍、疗病、断舍离、解除旧患'],
+        ['满', '吉', '圆满丰盈，宜签约、祈福、进财，忌求医'],
+        ['平', '平', '平稳平常，宜日常事务、修整计划'],
+        ['定', '吉', '安定落定，宜订盟、入学、安床、定局'],
+        ['执', '平', '执守固本，宜建屋、立契、抓执行，忌远行移徙'],
+        ['破', '凶', '月破大耗之日，宜破旧拆违，忌嫁娶签约开市'],
+        ['危', '平', '危机并存，宜谨慎安床、登高避险'],
+        ['成', '吉', '万事成就，宜开业、嫁娶、签约、立业'],
+        ['收', '吉', '收获收敛，宜回款、纳财、入仓，忌放贷'],
+        ['开', '吉', '开通畅达，宜开业、求职、出行、谈合作'],
+        ['闭', '平', '闭藏蛰伏，宜补库、蓄力、复盘，忌大张旗鼓']
+    ];
+
+    function computeLiuRi(chart, model, yongshen, strength, dayun, targetYear, monthIndex) {
+        var ly = computeLiuYue(chart, model, yongshen, strength, dayun, targetYear);
+        var idx = clamp(monthIndex || 0, 0, 11);
+        var m = ly.list[idx];
+        var d0 = bjDate(m.startTs);
+        var d1 = bjDate(m.endTs);
+        var startMidnight = Date.UTC(d0.getUTCFullYear(), d0.getUTCMonth(), d0.getUTCDate()) - 8 * 3600000;
+        var endMidnight = Date.UTC(d1.getUTCFullYear(), d1.getUTCMonth(), d1.getUTCDate()) - 8 * 3600000;
+        var monthZhiIdx = ZHI.indexOf(m.zhi);
+        var days = [];
+        var todayStr = fmtDate(Date.now());
+        for (var t = startMidnight; t <= endMidnight; t += 86400000) {
+            var dw = bjDate(t);
+            var y = dw.getUTCFullYear(), mo = dw.getUTCMonth() + 1, da = dw.getUTCDate();
+            var jdn = gregorianToJdn(y, mo, da);
+            var dayIndex = mod(jdn + 49, 60);
+            var gan = GAN[dayIndex % 10];
+            var zhi = ZHI[dayIndex % 12];
+            var jcIdx = mod(ZHI.indexOf(zhi) - monthZhiIdx, 12);
+            var jc = JIAN_CHU_12[jcIdx];
+            var luck = scoreLuck(chart, model, yongshen, strength, gan, zhi, {
+                label: '流日',
+                dayunGanzhi: m.dayunGanzhi === '未起运' ? '' : m.dayunGanzhi
+            });
+            var dateStr = fmtDate(t);
+            var lunarInfo = solarToLunar(t + 12 * 3600000, 8);
+            days.push({
+                date: dateStr,
+                weekday: '星期' + WEEK[dw.getUTCDay()],
+                lunarText: lunarInfo ? (lunarInfo.monthText + lunarInfo.dayText) : '',
+                ganzhi: gan + zhi,
+                gan: gan,
+                zhi: zhi,
+                ganWx: GAN_WX[gan],
+                zhiWx: ZHI_WX[zhi],
+                shishen: tenGod(chart.dayGan, gan),
+                xingYun: changSheng(chart.dayGan, zhi),
+                jianChu: jc[0],
+                jianChuNature: jc[1],
+                jianChuNote: jc[2],
+                shensha: luckShenSha(chart, zhi),
+                score: luck.score,
+                level: luck.level,
+                levelKey: luck.levelKey,
+                notes: luck.notes,
+                isToday: dateStr === todayStr
+            });
+        }
+        return {
+            year: ly.year,
+            yearGanzhi: ly.yearGanzhi,
+            month: m,
+            days: days
+        };
+    }
+
+    var HUANG_DAO_12 = [
+        ['青龙', '吉'], ['明堂', '吉'], ['天刑', '凶'], ['朱雀', '凶'],
+        ['金匮', '吉'], ['天德', '吉'], ['白虎', '凶'], ['玉堂', '吉'],
+        ['天牢', '凶'], ['玄武', '凶'], ['司命', '吉'], ['勾陈', '凶']
+    ];
+    var HD_START_ZHI = { 子: 8, 午: 8, 丑: 10, 未: 10, 寅: 0, 申: 0, 卯: 2, 酉: 2, 辰: 4, 戌: 4, 巳: 6, 亥: 6 };
+
+    function computeLiuShi(chart, model, yongshen, strength, dayun, dateStr) {
+        var m = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(String(dateStr || fmtDate(Date.now())));
+        var y = parseInt(m[1], 10), mo = parseInt(m[2], 10), da = parseInt(m[3], 10);
+        var jdn = gregorianToJdn(y, mo, da);
+        var dayIndex = mod(jdn + 49, 60);
+        var dayGan = GAN[dayIndex % 10], dayZhi = ZHI[dayIndex % 12];
+        var tsNoon = beijingTs(y, mo, da, 12, 0);
+        var dy = matchDaYunByTs(dayun, tsNoon);
+        var qingLongIdx = HD_START_ZHI[dayZhi] || 0;
+        var list = [];
+        for (var hIdx = 0; hIdx < 12; hIdx++) {
+            var zhi = ZHI[hIdx];
+            var gan = GAN[((dayIndex % 10 % 5) * 2 + hIdx) % 10];
+            var hd = HUANG_DAO_12[mod(hIdx - qingLongIdx, 12)];
+            var luck = scoreLuck(chart, model, yongshen, strength, gan, zhi, {
+                label: '流时',
+                dayunGanzhi: dy ? dy.ganzhi : ''
+            });
+            list.push({
+                index: hIdx,
+                range: SHICHEN_RANGE[zhi],
+                ganzhi: gan + zhi,
+                gan: gan,
+                zhi: zhi,
+                ganWx: GAN_WX[gan],
+                zhiWx: ZHI_WX[zhi],
+                shishen: tenGod(chart.dayGan, gan),
+                huangDao: hd[0],
+                huangDaoNature: hd[1],
+                shensha: luckShenSha(chart, zhi),
+                score: luck.score,
+                level: luck.level,
+                levelKey: luck.levelKey,
+                notes: luck.notes
+            });
+        }
+        return {
+            date: fmtDate(tsNoon),
+            dayGanzhi: dayGan + dayZhi,
+            dayunGanzhi: dy ? dy.ganzhi : '未起运',
+            list: list
+        };
+    }
+
+    /* ---------------------------------------------------------------------
+     * 10.5 多柱动态能量引擎（原局 + 大运 + 流年 + 流月 + 流日 + 流时）
+     * ------------------------------------------------------------------- */
+    function analyzeDynamicLuck(report, opts) {
+        opts = opts || {};
+        var chart = report.chart;
+        var model = report.model;
+        var yongshen = report.yongshen;
+        var strength = report.strength;
+        var dayun = report.dayun;
+        var nowY = bjDate(Date.now()).getUTCFullYear();
+        var year = opts.year || nowY;
+        var monthIdx = opts.monthIndex != null ? opts.monthIndex : null;
+
+        var ln = computeSingleLiuNian(chart, model, yongshen, strength, dayun, year, nowY);
+        var dy = null;
+        if (opts.dayunIdx != null && dayun.list[opts.dayunIdx]) dy = dayun.list[opts.dayunIdx];
+        else {
+            var midTs = (solarTermTs(year, 315) + solarTermTs(year + 1, 315)) / 2;
+            dy = matchDaYunByTs(dayun, midTs);
+        }
+        var lyObj = computeLiuYue(chart, model, yongshen, strength, dayun, year);
+        var ly = monthIdx != null && lyObj.list[monthIdx] ? lyObj.list[monthIdx] : null;
+        var lr = null;
+        if (opts.dateStr && ly) {
+            var riObj = computeLiuRi(chart, model, yongshen, strength, dayun, year, monthIdx);
+            lr = riObj.days.filter(function (d) { return d.date === opts.dateStr; })[0] || null;
+        }
+        var ls = null;
+        if (opts.hourIdx != null && opts.dateStr) {
+            var shiObj = computeLiuShi(chart, model, yongshen, strength, dayun, opts.dateStr);
+            ls = shiObj.list[opts.hourIdx] || null;
+        }
+
+        /* 构建叠加多柱并按时效权重缩放能量 */
+        var dynPillars = activePillars(chart).map(function (p) {
+            return {
+                key: p.key, name: p.name, gan: p.gan, zhi: p.zhi, ganzhi: p.ganzhi,
+                ganWx: p.ganWx, zhiWx: p.zhiWx, ganPower: p.ganPower,
+                cang: p.cang.map(function (c) { return { gan: c.gan, wx: c.wx, ratio: c.ratio, power: c.power, tenGod: c.tenGod }; }),
+                layerWeight: 1.0, isNatal: true
+            };
+        });
+        function addLayer(key, name, gan, zhi, weight) {
+            if (!gan || !zhi) return;
+            var p = makePillar(key, gan, zhi, chart.dayGan);
+            p.name = name;
+            p.ganPower = 1.0 * weight * seasonMultiplier(model.state[p.ganWx]);
+            p.cang.forEach(function (c) {
+                c.power = c.ratio * 1.4 * weight * seasonMultiplier(model.state[c.wx]);
+            });
+            p.layerWeight = weight;
+            p.isNatal = false;
+            dynPillars.push(p);
+        }
+        if (dy) addLayer('dyn-dayun', '大运', dy.gan, dy.zhi, 0.85);
+        addLayer('dyn-liunian', '流年', ln.gan, ln.zhi, 0.72);
+        if (ly) addLayer('dyn-liuyue', '流月', ly.gan, ly.zhi, 0.48);
+        if (lr) addLayer('dyn-liuri', '流日', lr.gan, lr.zhi, 0.30);
+        if (ls) addLayer('dyn-liushi', '流时', ls.gan, ls.zhi, 0.18);
+
+        /* 跨层关系识别 */
+        var allRels = detectRelations(dynPillars).filter(function (r) {
+            return r.keys.some(function (k) { return k.indexOf('dyn-') === 0; });
+        });
+        allRels.forEach(function (r) {
+            if (r.targetElement) {
+                var luckEls = dynPillars.filter(function (p) { return !p.isNatal; }).map(function (p) { return p.zhiWx; });
+                r.transformed = !r.jealous && (monthSupportsElement(chart, r.targetElement) || luckEls.indexOf(r.targetElement) !== -1);
+            }
+        });
+
+        /* 计算动态五行总量与百分比变化 */
+        var dynTotals = { 木: 0, 火: 0, 土: 0, 金: 0, 水: 0 };
+        dynPillars.forEach(function (p) {
+            dynTotals[p.ganWx] += p.ganPower;
+            p.cang.forEach(function (c) { dynTotals[c.wx] += c.power; });
+        });
+        WX.forEach(function (el) { dynTotals[el] += model.extra[el] || 0; });
+        var dynTotal = sum(WX.map(function (el) { return dynTotals[el]; })) || 1;
+        var dynPercent = {}, deltaPercent = {};
+        WX.forEach(function (el) {
+            dynPercent[el] = round1(dynTotals[el] / dynTotal * 100);
+            deltaPercent[el] = round1(dynPercent[el] - model.percent[el]);
+        });
+
+        /* 动态日主旺衰与转换校验 */
+        var dayWx = chart.dayWx, resWx = WX_SHENG_BY[dayWx];
+        var dynSupport = dynTotals[dayWx] + dynTotals[resWx];
+        var dynRatio = round1(dynSupport / dynTotal * 100);
+        var dynStatus = dynRatio >= 72 ? '身强' : (dynRatio >= 58 ? '偏强' : (dynRatio >= 45 ? '中和' : (dynRatio >= 32 ? '偏弱' : '身弱')));
+        var strengthShift = '';
+        if (strength.ratio < 45 && dynRatio >= 45) {
+            strengthShift = '身弱得岁运生扶转中和（可任财官，利于担责进取）';
+        } else if (strength.ratio >= 58 && dynRatio < 50) {
+            strengthShift = '身旺遇岁运克泄耗（能量有效转化，利出成果但忌透支）';
+        } else if (strength.ratio < 45 && dynRatio < strength.ratio - 4) {
+            strengthShift = '原局身弱而岁运再克泄（负荷加重，宜借团队/印星贵人稳守）';
+        } else if (strength.ratio >= 70 && dynRatio >= 70) {
+            strengthShift = '原局与岁运皆旺（比劫印势过盛，亟须食伤财官疏导）';
+        } else {
+            strengthShift = '日主强弱态势平稳过渡（' + strength.status + ' ' + strength.ratio + '% → ' + dynStatus + ' ' + dynRatio + '%）';
+        }
+
+        /* 动态寒暖燥湿 */
+        var warmth = clamp(round1(report.tiaohou.warmth + deltaPercent['火'] * 0.9 - deltaPercent['水'] * 0.85), 0, 100);
+        var dryness = clamp(round1(report.tiaohou.dryness + deltaPercent['火'] * 0.8 + deltaPercent['土'] * 0.35 - deltaPercent['水'] * 0.85), 0, 100);
+
+        /* 岁运核心事件与格局触发 */
+        var triggers = [];
+        var luckLayers = dynPillars.filter(function (p) { return !p.isNatal; });
+        luckLayers.forEach(function (lp) {
+            if (chart.kongWang.indexOf(lp.zhi) !== -1) triggers.push(lp.name + lp.zhi + '填实日柱旬空');
+            if (chart.tombs && chart.tombs.list) {
+                chart.tombs.list.forEach(function (t) {
+                    if (TOMB_CLASH[t.zhi] === lp.zhi) triggers.push(lp.name + lp.zhi + '冲开原局' + t.pillarName + t.zhi + '（' + t.type + '）');
+                });
+            }
+            if (LU[chart.dayGan] === lp.zhi) triggers.push(lp.name + '临日主禄地（' + lp.zhi + '）');
+            if (bladeZhi(chart.dayGan) === lp.zhi) triggers.push(lp.name + '见日主羊刃（' + lp.zhi + '）');
+        });
+        if (dy && dy.ganzhi === ln.ganzhi) triggers.push('岁运并临（大运与流年同为' + ln.ganzhi + '）');
+        allRels.forEach(function (r) {
+            if (['天克地冲', '天合地合', '天比地冲', '三合局', '三会局', '三刑', '地支六冲', '自刑'].indexOf(r.type) !== -1) {
+                triggers.push(r.positions + ' ' + r.type + '（' + r.pair + '）');
+            }
+        });
+
+        /* 动态神煞（以流年为主，兼流月） */
+        var refBranch = ly ? ly.zhi : ln.zhi;
+        var dynShenSha = uniq([].concat(luckShenSha(chart, ln.zhi), ly ? luckShenSha(chart, ly.zhi) : []));
+        var yearBranchIdx = ZHI.indexOf(chart.yearZhi);
+        if (ln.zhi === chart.yearZhi) dynShenSha.push('值太岁');
+        if (LIU_CHONG.some(function (h) { return (h[0] === ln.zhi && h[1] === chart.yearZhi) || (h[1] === ln.zhi && h[0] === chart.yearZhi); })) dynShenSha.push('冲太岁');
+        if (ln.zhi === ZHI[(yearBranchIdx + 2) % 12]) dynShenSha.push('流年丧门');
+        if (ln.zhi === ZHI[(yearBranchIdx + 10) % 12]) dynShenSha.push('流年吊客');
+
+        /* 综合动态分 */
+        var wSum = 0, wTotal = 0;
+        if (dy) { wSum += dy.score * 0.35; wTotal += 0.35; }
+        wSum += ln.score * 0.38; wTotal += 0.38;
+        if (ly) { wSum += ly.score * 0.17; wTotal += 0.17; }
+        if (lr) { wSum += lr.score * 0.07; wTotal += 0.07; }
+        if (ls) { wSum += ls.score * 0.03; wTotal += 0.03; }
+        var compositeScore = round1(clamp(wSum / (wTotal || 1), -100, 100));
+        var level = compositeScore >= 35 ? '大吉' : (compositeScore >= 15 ? '吉' : (compositeScore > -15 ? '平' : (compositeScore > -35 ? '小凶' : '凶')));
+
+        var wealthEl = WX_KE[dayWx], officerEl = WX_KE_BY[dayWx], outputEl = WX_SHENG[dayWx];
+        var verdicts = [
+            {
+                domain: '事业与名位',
+                text: (yongshen.favorable.indexOf(officerEl) !== -1 && deltaPercent[officerEl] > 0) || (yongshen.favorable.indexOf(outputEl) !== -1 && deltaPercent[outputEl] > 0)
+                    ? '岁运引动喜用官印/食伤，利于争取职级、发表作品与推进核心项目。'
+                    : (triggers.some(function (x) { return x.indexOf('月柱') !== -1 && x.indexOf('冲') !== -1; })
+                        ? '岁运冲动月柱事业宫，岗位、团队或外部环境面临调整，主动求变优于被动应对。'
+                        : '事业节奏按原局主线推进，忌神层叠时重稳健交付、留足备份。')
+            },
+            {
+                domain: '财富与现金流',
+                text: triggers.some(function (x) { return x.indexOf('财库') !== -1; })
+                    ? '岁运冲开财库，利于回款、盘活存量资产或阶段变现；注意开库年忌一次性重仓押注。'
+                    : (deltaPercent[wealthEl] >= 2 && dynRatio >= 45
+                        ? '财气增旺且身强能任财，适合开拓渠道与业绩转化。'
+                        : '财星受克或比劫偏旺时严防担保、代持与高杠杆借贷。')
+            },
+            {
+                domain: '婚恋与家庭',
+                text: allRels.some(function (r) { return r.keys.indexOf('day') !== -1 && (r.type === '地支六冲' || r.type === '天克地冲'); })
+                    ? '岁运冲动日支夫妻宫，感情或居住环境易有变动与摩擦，沟通务必降温留白。'
+                    : (allRels.some(function (r) { return r.keys.indexOf('day') !== -1 && (r.type === '地支六合' || r.type === '天合地合'); })
+                        ? '岁运合动夫妻宫，婚恋人缘顺畅，单身者正缘信号增强。'
+                        : '家庭关系整体可控，按日常沟通边界维护即可。')
+            },
+            {
+                domain: '健康与地理微调',
+                text: '当前动态寒暖 ' + warmth + ' / 燥湿 ' + dryness + '。若某行骤增（如' + WX.slice().sort(function (a, b) { return deltaPercent[b] - deltaPercent[a]; })[0] + '增幅最大），'
+                    + '对应脏腑需防过亢；工位与居家建议优先面向【' + ELEM_INFO[yongshen.primary].dir + '】并增加' + yongshen.primary + '元素调候。'
+            }
+        ];
+
+        return {
+            year: year,
+            dayun: dy,
+            liunian: ln,
+            liuyue: ly,
+            liuri: lr,
+            liushi: ls,
+            natalPercent: model.percent,
+            dynamicPercent: dynPercent,
+            deltaPercent: deltaPercent,
+            natalRatio: strength.ratio,
+            dynamicRatio: dynRatio,
+            natalStatus: strength.status,
+            dynamicStatus: dynStatus,
+            strengthShift: strengthShift,
+            warmth: warmth,
+            dryness: dryness,
+            relations: allRels,
+            triggers: uniq(triggers),
+            shensha: uniq(dynShenSha),
+            compositeScore: compositeScore,
+            level: level,
+            verdicts: verdicts
+        };
+    }
+
+    /* ---------------------------------------------------------------------
+     * 10.6 纳音生克、十二长生全盘矩阵、盲派做功精解、称骨参考
+     * ------------------------------------------------------------------- */
+    function computeNayinAnalysis(chart) {
+        var ps = activePillars(chart).map(function (p) {
+            var el = p.nayin.charAt(p.nayin.length - 1);
+            return { key: p.key, name: p.name, ganzhi: p.ganzhi, nayin: p.nayin, element: el };
+        });
+        var yearEl = ps[0].element;
+        var dayEl = ps[2].element;
+        var relYD = yearEl === dayEl ? '年日纳音比和（内外同气）'
+            : (WX_SHENG[yearEl] === dayEl ? '年纳音生日纳音（祖荫护身）'
+                : (WX_SHENG[dayEl] === yearEl ? '日纳音生年纳音（重情回馈家庭）'
+                    : (WX_KE[yearEl] === dayEl ? '年纳音克日纳音（早年规范多、需独立破局）'
+                        : '日纳音克年纳音（个性独立、志在四方）')));
+        var counts = { 木: 0, 火: 0, 土: 0, 金: 0, 水: 0 };
+        ps.forEach(function (x) { counts[x.element] += 1; });
+        return {
+            pillars: ps,
+            yearLifeNayin: ps[0].nayin,
+            yearLifeElement: yearEl,
+            yearDayRelation: relYD,
+            counts: counts,
+            summary: '年命纳音「' + ps[0].nayin + '」（属' + yearEl + '），日柱纳音「' + ps[2].nayin + '」（属' + dayEl + '）；' + relYD + '。'
+        };
+    }
+
+    function computeChangShengMatrix(chart) {
+        var ps = activePillars(chart);
+        var rows = ps.map(function (stemP) {
+            return {
+                pillarName: stemP.name,
+                gan: stemP.gan,
+                isDay: stemP.isDay,
+                stages: ps.map(function (zhiP) {
+                    return { pillarName: zhiP.name, zhi: zhiP.zhi, stage: changSheng(stemP.gan, zhiP.zhi) };
+                })
+            };
+        });
+        var dayAllBranches = ZHI.map(function (z) {
+            return { zhi: z, stage: changSheng(chart.dayGan, z) };
+        });
+        return { rows: rows, dayAllBranches: dayAllBranches };
+    }
+
+    function computeMangPai(chart, model, strength, flow, tombs) {
+        var gp = godPctMap(chart);
+        var g = gp.groups;
+        var dayWx = chart.dayWx;
+        var wealthEl = WX_KE[dayWx], officerEl = WX_KE_BY[dayWx], outputEl = WX_SHENG[dayWx], resEl = WX_SHENG_BY[dayWx];
+        var tiList = [], yongList = [];
+        var tiPower = 0, yongPower = 0;
+        activePillars(chart).forEach(function (p) {
+            var isHost = p.key === 'day' || p.key === 'hour';
+            var pPow = p.ganPower + sum(p.cang.map(function (c) { return c.power; }));
+            if (p.ganWx === dayWx || p.ganWx === resEl || p.ganWx === outputEl) {
+                tiPower += p.ganPower;
+                if (p.key !== 'day') tiList.push(p.name + '干' + p.gan + '（' + p.shishen + '）');
+            } else {
+                yongPower += p.ganPower;
+                yongList.push(p.name + '干' + p.gan + '（' + p.shishen + '）');
+            }
+            if (isHost) { tiPower += pPow * 0.15; } else { yongPower += pPow * 0.15; }
+        });
+
+        var workMethods = [];
+        var zhiRels = model.relations.filter(function (r) {
+            return ['地支六冲', '地支六合', '三合局', '三会局', '地支相刑', '自刑'].indexOf(r.type) !== -1;
+        });
+        if (zhiRels.some(function (r) { return r.type === '地支六冲' || r.type === '地支相刑'; })) {
+            workMethods.push({ type: '制用做功', desc: '地支见冲刑制衡，以主位之气制化客位财官，节奏快、抗压爆发力强' });
+        }
+        if (zhiRels.some(function (r) { return r.type === '地支六合' || r.type === '三合局' || r.type === '天干五合'; })) {
+            workMethods.push({ type: '合用做功', desc: '干支见六合/三合/五合，借协作、资源整合与渠道联结取财得位' });
+        }
+        if (flow.combos.some(function (c) { return c.indexOf('相生') !== -1 || c.indexOf('生财') !== -1; })) {
+            workMethods.push({ type: '生用 / 化用做功', desc: '命局见' + flow.combos.join('、') + '，通道顺畅，靠专业复利与平台转化成事' });
+        }
+        if (tombs && tombs.list.length) {
+            workMethods.push({ type: '墓库做功', desc: '四柱见' + tombs.list.map(function (t) { return t.zhi + '（' + t.type + '）'; }).join('、') + '，逢冲合开库年份聚散明显' });
+        }
+        if (!workMethods.length) {
+            workMethods.push({ type: '平流做功', desc: '原局少烈性冲制，宜顺行流通、靠大运流年引动发挥' });
+        }
+
+        var efficiency = Math.round(clamp(
+            45 + (flow.combos.length * 11) - (flow.breaks.length * 8)
+            + (zhiRels.length * 4) + (tombs && tombs.list.some(function (t) { return t.natalClash; }) ? 10 : 0),
+            20, 96
+        ));
+        var tier = efficiency >= 78 ? '上等做功（路径清晰、效率高）' : (efficiency >= 58 ? '中等做功（路径可用、须配合大运）' : '待运做功（宜借平台与专长积累）');
+
+        return {
+            tiList: uniq(tiList),
+            yongList: uniq(yongList),
+            tiRatio: round1(tiPower / ((tiPower + yongPower) || 1) * 100),
+            workMethods: workMethods,
+            efficiency: efficiency,
+            tier: tier,
+            summary: '盲派体用：体党占比约 ' + round1(tiPower / ((tiPower + yongPower) || 1) * 100) + '%；主要做功方式为【'
+                + workMethods.map(function (w) { return w.type; }).join(' + ') + '】，做功效率 ' + efficiency + ' 分（' + tier + '）。'
+        };
+    }
+
+    var BONE_YEAR = [
+        12, 9, 6, 7, 12, 5, 9, 8, 7, 8, 15, 9, 16, 8, 8, 19, 12, 6, 8, 7,
+        5, 15, 6, 16, 15, 7, 9, 12, 10, 7, 15, 6, 5, 14, 14, 9, 7, 7, 9, 12,
+        8, 7, 13, 5, 14, 5, 9, 17, 5, 7, 12, 8, 8, 6, 19, 6, 8, 16, 10, 7
+    ];
+    var BONE_MONTH = [6, 7, 18, 9, 5, 16, 9, 15, 18, 8, 9, 5];
+    var BONE_DAY = [5, 10, 8, 15, 16, 15, 8, 16, 8, 16, 9, 17, 8, 17, 10, 8, 9, 18, 5, 15, 10, 9, 8, 9, 15, 18, 7, 8, 16, 6];
+    var BONE_HOUR = [16, 6, 7, 10, 9, 16, 10, 8, 8, 9, 6, 6];
+
+    function computeBoneWeight(chart) {
+        var lunar = chart.birth.lunar;
+        if (!lunar) return null;
+        var yIdx = sixtyIndex(lunar.yearGanZhi.charAt(0), lunar.yearGanZhi.charAt(1));
+        var yW = BONE_YEAR[yIdx] || 8;
+        var mW = BONE_MONTH[(lunar.month - 1) % 12] || 8;
+        var dW = BONE_DAY[(lunar.day - 1) % 30] || 8;
+        var hW = chart.hourUnknown ? 0 : (BONE_HOUR[ZHI.indexOf(chart.hourZhi)] || 8);
+        var totalQian = yW + mW + dW + hW;
+        var liang = Math.floor(totalQian / 10);
+        var qian = totalQian % 10;
+        var verse = totalQian >= 50 ? '福厚气清之象，主中年渐入佳境、贵人扶持、名利可期。'
+            : (totalQian >= 38 ? '中正稳健之象，主早年勤勉自立、中晚年财禄丰实、家道渐兴。'
+                : '自力更生之象，早年多历磨砺，宜习一技之长、离乡或借平台稳步累积。');
+        return {
+            available: !chart.hourUnknown,
+            totalQian: totalQian,
+            liang: liang,
+            qian: qian,
+            text: chart.hourUnknown ? '（三柱缺时辰，前三国暂计 ' + liang + '两' + qian + '钱）' : (liang + '两' + qian + '钱'),
+            breakdown: { year: round1(yW / 10), month: round1(mW / 10), day: round1(dW / 10), hour: round1(hW / 10) },
+            note: '袁天罡称骨歌（民俗参考）：' + verse
+        };
     }
 
     /* ---------------------------------------------------------------------
@@ -4795,6 +5580,11 @@
         var liunian = computeLiuNian(chart, model, yongshen, strength, dayun);
         annotateTombs(tombs, dayun, liunian);
         var liuyue = computeLiuYue(chart, model, yongshen, strength, dayun);
+        var lifeCurve = computeFullLifeCurve(chart, model, yongshen, strength, dayun);
+        var nayin = computeNayinAnalysis(chart);
+        var changShengMatrix = computeChangShengMatrix(chart);
+        var mangPai = computeMangPai(chart, model, strength, flow, tombs);
+        var boneWeight = computeBoneWeight(chart);
         var fuyin = detectFuyin(chart);
         var xiaoyun = computeXiaoYun(chart, dayun);
         var career = computeCareerWealth(chart, model, strength, geju, yongshen, flow, disease, dayun, liunian, tombs);
@@ -4804,13 +5594,13 @@
         var advice = computeAdvice(chart, model, strength, geju, yongshen, tiaohou, dayun, liunian, flow, disease, palaces, tombs);
 
         var narrative = strength.summary
-            + '命取' + geju.name + '，' + geju.description.replace(/^[^：]+：/, '')
+            + '命取' + geju.name + (geju.subName && geju.subName !== geju.name ? '（' + geju.subName + '）' : '') + '，' + geju.description.replace(/^[^：]+：/, '')
             + '格局' + geju.success.status + '。'
             + flow.text
             + yongshen.principle
             + tiaohou.description;
 
-        return {
+        var report = {
             meta: {
                 name: chart.name,
                 gender: chart.gender,
@@ -4868,6 +5658,11 @@
             dayun: dayun,
             liunian: liunian,
             liuyue: liuyue,
+            lifeCurve: lifeCurve,
+            nayin: nayin,
+            changShengMatrix: changShengMatrix,
+            mangPai: mangPai,
+            boneWeight: boneWeight,
             fuyin: fuyin,
             xiaoyun: xiaoyun,
             career: career,
@@ -4877,6 +5672,10 @@
             advice: advice,
             narrative: narrative
         };
+        var curMonthIdx = 0;
+        liuyue.list.forEach(function (m, idx) { if (m.isCurrent) curMonthIdx = idx; });
+        report.dynamicNow = analyzeDynamicLuck(report, { year: liuyue.year, monthIndex: curMonthIdx, dateStr: fmtDate(Date.now()) });
+        return report;
     }
     /* ---------------------------------------------------------------------
      * 13. 导出（纯引擎，无 DOM；UI 见 js/app.js）
@@ -4887,13 +5686,20 @@
         computeSynastry: computeSynastry,
         solarToLunar: solarToLunar,
         lunarToSolar: lunarToSolar,
+        analyzeDynamicLuck: analyzeDynamicLuck,
+        computeLiuRi: computeLiuRi,
+        computeLiuShi: computeLiuShi,
         _internals: {
             buildChart: buildChart, computePower: computePower, computeStrength: computeStrength,
             detectSpecial: detectSpecial, detectHuaQi: detectHuaQi, determineGeju: determineGeju,
-            computeLiuYue: computeLiuYue,
+            computeLiuYue: computeLiuYue, computeLiuRi: computeLiuRi, computeLiuShi: computeLiuShi,
+            computeFullLifeCurve: computeFullLifeCurve, analyzeDynamicLuck: analyzeDynamicLuck,
+            computeNayinAnalysis: computeNayinAnalysis, computeChangShengMatrix: computeChangShengMatrix,
+            computeMangPai: computeMangPai, computeBoneWeight: computeBoneWeight,
             solarTermTs: solarTermTs, allJie: allJie, tenGod: tenGod, seasonState: seasonState,
             equationOfTime: equationOfTime, isChinaDST: isChinaDST, defaultParams: defaultParams,
-            GAN: GAN, ZHI: ZHI, CANG: CANG, JIE_DEFS: JIE_DEFS
+            gregorianToJdn: gregorianToJdn, sixtyIndex: sixtyIndex, fmtDate: fmtDate,
+            GAN: GAN, ZHI: ZHI, CANG: CANG, JIE_DEFS: JIE_DEFS, ELEM_INFO: ELEM_INFO
         }
     };
     if (typeof module !== 'undefined' && module.exports) module.exports = api;

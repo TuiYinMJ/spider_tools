@@ -358,6 +358,135 @@ test('一方时辰未知合盘不崩溃', () => {
 });
 
 /* ------------------------------------------------------------------ */
+console.log('13. 八字动态推演 · 流日流时 · 盲派纳音长生称骨');
+test('多柱动态能量推演（大运+流年+流月+流日+流时）完整有效', () => {
+    const r = B.buildReport(mkBirth('1990-06-15 10:00'));
+    const dyn = B.analyzeDynamicLuck(r, { year: 2026, monthIndex: 10, dateStr: '2026-12-08', hourIdx: 6 });
+    const sumDyn = ['木', '火', '土', '金', '水'].reduce((s, w) => s + dyn.dynamicPercent[w], 0);
+    near(sumDyn, 100, 0.5, '动态五行百分比总和应为100');
+    assert(dyn.verdicts.length === 4, '分领域断语应为4项');
+    assert(dyn.liuyue && dyn.liuri && dyn.liushi, '应包含流月/流日/流时');
+});
+test('流日干支与 oracle lunar-javascript 全等（连续30天）', () => {
+    const r = B.buildReport(mkBirth('1990-06-15 10:00'));
+    const ri = B.computeLiuRi(r.chart, r.model, r.yongshen, r.strength, r.dayun, 2026, 5);
+    assert(ri.days.length >= 28);
+    ri.days.forEach(d => {
+        const parts = d.date.split('-').map(Number);
+        const expected = Solar.fromYmd(parts[0], parts[1], parts[2]).getLunar().getDayInGanZhi();
+        eq(d.ganzhi, expected, d.date + ' 日干支');
+    });
+});
+test('流时五鼠遁与黄道十二神齐全', () => {
+    const r = B.buildReport(mkBirth('1990-06-15 10:00'));
+    const shi = B.computeLiuShi(r.chart, r.model, r.yongshen, r.strength, r.dayun, '2026-12-02');
+    eq(shi.list.length, 12);
+    assert(shi.list.every(s => s.huangDao && s.ganzhi.length === 2));
+});
+test('90年生命曲线、盲派、纳音、称骨、十二长生矩阵齐全', () => {
+    const r = B.buildReport(mkBirth('1990-06-15 10:00'));
+    eq(r.lifeCurve.length, 90);
+    assert(r.mangPai && r.mangPai.efficiency >= 20);
+    assert(r.nayin && r.nayin.yearLifeNayin === '路旁土');
+    eq(r.boneWeight.text, '3两8钱'); // 1990-06-15 10:00 夏令时拨回09:00为巳时
+    eq(r.changShengMatrix.rows.length, 4);
+});
+test('UTC+0 与经度 0° 不被 falsy 回退覆盖', () => {
+    const b = B.parseBirthInput('1990-06-15 12:00', '', { tz: 0, longitude: 0, trueSolar: true });
+    eq(b.tz, 0);
+    eq(b.longitude, 0);
+    eq(b.lonCorrMin, 0);
+});
+
+/* ------------------------------------------------------------------ */
+console.log('14. 紫微斗数全盘与天地人三盘');
+const Z = require(path.join(__dirname, '..', 'js', 'ziwei.js'));
+test('1990-06-15 10:00 男命 → 火六局 · 命宫己丑(日月同宫) · 身宫夫妻 · 来因田宅', () => {
+    const z = Z.buildChart('1990-06-15 10:00', { gender: 'male' });
+    eq(z.meta.juName, '火六局');
+    eq(z.palaces[z.mingIdx].ganzhi, '己丑');
+    eq(z.threePlates.di.shenPalaceName, '夫妻');
+    eq(z.meta.laiYinName, '田宅');
+    const majors = z.palaces[z.mingIdx].majorStars.map(s => s.name);
+    assert(majors.indexOf('太阳') !== -1 && majors.indexOf('太阴') !== -1, '命宫应见日月');
+    assert(z.patterns.some(p => p.name === '日月同临格'), '应成日月同临格');
+});
+test('四化流派切换（主流/中州/钦天）生效', () => {
+    const z1 = Z.buildChart('1990-06-15 10:00', { siHuaSchool: 'mainstream' });
+    const z2 = Z.buildChart('1990-06-15 10:00', { siHuaSchool: 'zhongzhou' });
+    const z3 = Z.buildChart('1990-06-15 10:00', { siHuaSchool: 'qintian' });
+    eq(z1.meta.birthSiHuaMap['科'], '太阴');
+    eq(z2.meta.birthSiHuaMap['科'], '天府');
+    eq(z3.meta.birthSiHuaMap['科'], '天相');
+});
+test('闰月规则切换（mid 15日前归上月 vs 16日起归下月）', () => {
+    const a = Z.buildChart('2023-03-22 10:00', { leapRule: 'mid' }); // 闰二月初一
+    const b = Z.buildChart('2023-03-22 10:00', { leapRule: 'next' });
+    eq(a.meta.effMonth, 2);
+    eq(b.meta.effMonth, 3);
+    const c = Z.buildChart('2023-04-07 10:00', { leapRule: 'mid' }); // 闰二月十七
+    eq(c.meta.effMonth, 3);
+});
+test('十二宫飞星矩阵与天地人三盘、运限叠加完整', () => {
+    const z = Z.buildChart('1985-03-08 08:30', { gender: 'female' });
+    eq(z.palaces.length, 12);
+    assert(z.palaces.every(p => p.flyOut.length === 4));
+    eq(z.threePlates.di.map.length, 12);
+    const dyn = Z.computeDynamicPeriod(z, { year: 2026, month: 5, day: 12, hourZhiIdx: 4 });
+    assert(dyn.daXian.palaceName && dyn.liuNian.palaceName && dyn.douJun.palaceName && dyn.liuYue.palaceName);
+});
+
+/* ------------------------------------------------------------------ */
+console.log('15. 罗盘堪舆 · 玄空 · 八宅 · 三合 · 天文地理优化');
+const L = require(path.join(__dirname, '..', 'js', 'luopan.js'));
+test('24山与空亡线度精密判定', () => {
+    eq(L.inspectAzimuth(0).diPan.name, '子');
+    eq(L.inspectAzimuth(22.5).isDaKongWang, true);
+    eq(L.inspectAzimuth(180).diPan.name, '午');
+    eq(L.inspectAzimuth(182).isJianXiang, false);
+    eq(L.inspectAzimuth(184).isJianXiang, true);
+});
+test('28宿周天闭合 360° 与 120分金', () => {
+    eq(L.XIU_28.length, 28);
+    eq(L.XIU_28[0].start, L.XIU_28[27].end);
+    eq(L.inspectAzimuth(180 - 2.5).fenJin.good, true); // 丙午吉分金
+});
+test('玄空飞星经典盘型精准匹配', () => {
+    eq(L.computeXuanKong(8, 210).patternName, '旺山旺向（到山到向）');
+    eq(L.computeXuanKong(7, 270).patternName, '旺山旺向（到山到向）');
+    eq(L.computeXuanKong(9, 0).patternName, '双星会向');
+    eq(L.computeXuanKong(9, 135).patternName, '双星会坐');
+    eq(L.computeXuanKong(9, 180, { year: 2024 }).yearCenter, 3);
+    eq(L.computeXuanKong(9, 180, { year: 2026 }).yearCenter, 1);
+});
+test('八宅命卦计算（含男5寄坤、女5寄艮、2000年后公式）', () => {
+    eq(L.computeMingGua(1990, 'male').gua, '坎');
+    eq(L.computeMingGua(1990, 'female').gua, '艮');
+    eq(L.computeMingGua(2000, 'male').gua, '离');
+    eq(L.computeMingGua(2000, 'female').gua, '乾');
+});
+test('三合水法与黄泉煞校验', () => {
+    const sh = L.computeSanHe(75, 255, 225, 45, 0); // 坐甲向庚，来水225坤（黄泉！）
+    assert(sh.waterIn.huangQuanHit === true, '庚向见坤水应触发黄泉大煞');
+});
+test('太阳真北方位角、地磁偏角与两点测向', () => {
+    const sun = L.sunPosition(Date.UTC(2026, 5, 21, 4, 20), 39.9, 116.4);
+    near(sun.azimuth, 180, 6);
+    assert(sun.altitude > 70);
+    const bd = L.bearingAndDistance(39.9, 116.4, 31.23, 121.47);
+    near(bd.distanceKm, 1067, 10);
+    near(bd.bearing, 153, 2);
+});
+test('人宅合一与城市地理优化综合输出', () => {
+    const br = B.buildReport(mkBirth('1990-06-15 10:00'));
+    const zr = Z.buildChart('1990-06-15 10:00', { gender: 'male' });
+    const opt = L.optimizeGeography({ bazi: br, ziwei: zr, facingDeg: 182, period: 9, originLat: 39.9, originLon: 116.4 });
+    assert(opt.houseScore >= 15 && opt.houseScore <= 98);
+    assert(opt.bestCities.length >= 6);
+    assert(opt.personalTips.length >= 2);
+});
+
+/* ------------------------------------------------------------------ */
 console.log('');
 console.log('========================================');
 console.log('通过 ' + passed + ' 项，失败 ' + failed + ' 项');

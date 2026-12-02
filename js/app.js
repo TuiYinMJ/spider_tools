@@ -46,6 +46,22 @@ function lvCls(key) { return key === 'good' ? 'lv-good' : (key === 'bad' ? 'lv-b
 function stars(n) { return '★★★★★'.slice(0, n) + '☆☆☆☆☆'.slice(0, 5 - n); }
 function wxSpan(ch, wx) { return '<span class="wx-' + esc(wx) + '">' + esc(ch) + '</span>'; }
 function pct1(v) { return (Math.round(v * 10) / 10).toFixed(1); }
+function numOr(v, fallback) { var n = parseFloat(v); return isNaN(n) ? fallback : n; }
+function switchBaziTab(tabKey) {
+    document.querySelectorAll('#tabs .tab').forEach(function (x) { x.classList.toggle('active', x.dataset.tab === tabKey); });
+    document.querySelectorAll('#domain-bazi .tab-page').forEach(function (p) { p.classList.toggle('active', p.id === 'page-' + tabKey); });
+}
+function switchDomain(domain) {
+    document.querySelectorAll('#domainNav .domain-btn').forEach(function (b) { b.classList.toggle('active', b.dataset.domain === domain); });
+    ['bazi', 'ziwei', 'luopan'].forEach(function (d) {
+        var panel = $('domain-' + d);
+        if (panel) {
+            panel.hidden = d !== domain;
+            panel.classList.toggle('active', d === domain);
+        }
+    });
+    window.dispatchEvent(new CustomEvent('app:domain', { detail: { domain: domain } }));
+}
 
 var WX5 = ['木', '火', '土', '金', '水'];
 var SHICHEN_OPTS = [
@@ -82,6 +98,9 @@ var state = {
     events: [],
     liunianFilter: 'future',
     liuyueYear: null,
+    liuyueMonthIdx: null,
+    liuriDate: null,
+    dynOpts: { year: null, dayunIdx: null, monthIndex: null, dateStr: '', hourIdx: null },
     synastry: null
 };
 
@@ -105,8 +124,9 @@ function readForm() {
         leap: segValue('leap') === '1',
         shichen: $('fShichen').value,
         city: $('fCity').value.trim(),
-        lon: parseFloat($('fLon').value) || 120,
-        tz: parseFloat($('fTz').value) || 8,
+        lon: numOr($('fLon').value, 116.40),
+        lat: numOr($('fLat').value, 39.90),
+        tz: numOr($('fTz').value, 8),
         trueSolar: segValue('trueSolar') === '1',
         ziSchool: segValue('ziSchool') || 'late',
         dst: segValue('dst') || 'auto',
@@ -122,7 +142,8 @@ function writeForm(f) {
     setSeg('leap', f.leap ? '1' : '0');
     $('fShichen').value = f.shichen || '';
     $('fCity').value = f.city || '';
-    $('fLon').value = f.lon != null ? f.lon : 120;
+    $('fLon').value = f.lon != null ? f.lon : 116.40;
+    $('fLat').value = f.lat != null ? f.lat : 39.90;
     $('fTz').value = String(f.tz != null ? f.tz : 8);
     setSeg('trueSolar', f.trueSolar ? '1' : '0');
     setSeg('ziSchool', f.ziSchool || 'late');
@@ -145,8 +166,8 @@ function initForm() {
         $('fTz').appendChild(el('<option value="' + tz + '"' + (tz === 8 ? ' selected' : '') + '>' + label + '</option>'));
     }
     var cities = [];
-    (BAZI_CITIES.cn || []).forEach(function (c) { cities.push({ label: c[0] + '（' + c[1] + '）', lon: c[2], tz: 8 }); });
-    (BAZI_CITIES.world || []).forEach(function (c) { cities.push({ label: c[0] + '（' + c[1] + '）', lon: c[2], tz: c[3] }); });
+    (BAZI_CITIES.cn || []).forEach(function (c) { cities.push({ label: c[0] + '（' + c[1] + '）', lon: c[2], lat: c[3] != null ? c[3] : 35.0, tz: 8 }); });
+    (BAZI_CITIES.world || []).forEach(function (c) { cities.push({ label: c[0] + '（' + c[1] + '）', lon: c[2], lat: c[4] != null ? c[4] : 35.0, tz: c[3] }); });
     cities.forEach(function (c) {
         $('cityList').appendChild(el('<option value="' + esc(c.label) + '"></option>'));
     });
@@ -155,8 +176,9 @@ function initForm() {
         var hit = cities.filter(function (c) { return c.label === v || c.label.split('（')[0] === v; })[0];
         if (hit) {
             $('fLon').value = hit.lon;
+            $('fLat').value = hit.lat;
             $('fTz').value = String(hit.tz);
-            toast('已设经度 ' + hit.lon + '°，时区 UTC' + (hit.tz >= 0 ? '+' : '') + hit.tz);
+            toast('已设经度 ' + hit.lon + '°E，纬度 ' + hit.lat + '°N，时区 UTC' + (hit.tz >= 0 ? '+' : '') + hit.tz);
         }
     });
     document.querySelectorAll('.seg-btn').forEach(function (b) {
@@ -168,6 +190,26 @@ function initForm() {
     });
     $('birthForm').addEventListener('submit', function (e) {
         e.preventDefault();
+        compute();
+    });
+    $('btnNowDemo').addEventListener('click', function () {
+        var d = new Date(Date.now() + 8 * 3600000);
+        var p2 = function (n) { return (n < 10 ? '0' : '') + n; };
+        writeForm({
+            name: '今时示例',
+            gender: 'male',
+            calendar: 'solar',
+            date: d.getUTCFullYear() + '-' + p2(d.getUTCMonth() + 1) + '-' + p2(d.getUTCDate()),
+            time: p2(d.getUTCHours()) + ':' + p2(d.getUTCMinutes()),
+            city: '北京（北京）',
+            lon: 116.40,
+            lat: 39.90,
+            tz: 8,
+            trueSolar: true,
+            ziSchool: 'late',
+            dst: 'auto',
+            hourUnknown: false
+        });
         compute();
     });
 }
@@ -189,6 +231,7 @@ function compute() {
     }
     birth.gender = f.gender;
     birth.name = f.name;
+    birth.latitude = f.lat;
     birth.params = state.params;
     var report;
     try { report = B.buildReport(birth); }
@@ -197,6 +240,15 @@ function compute() {
     state.form = f;
     state.report = report;
     state.liuyueYear = null;
+    state.liuyueMonthIdx = null;
+    state.liuriDate = null;
+    state.dynOpts = {
+        year: new Date(Date.now() + 8 * 3600000).getUTCFullYear(),
+        dayunIdx: null,
+        monthIndex: report.liuyue.list.reduce(function (acc, m, idx) { return m.isCurrent ? idx : acc; }, 0),
+        dateStr: '',
+        hourIdx: null
+    };
     state.synastry = null;
     $('emptyState').hidden = true;
     $('resultArea').hidden = false;
@@ -210,6 +262,7 @@ function compute() {
     } else w.hidden = true;
 
     renderAll();
+    window.dispatchEvent(new CustomEvent('app:computed', { detail: { form: f, report: report, birth: birth } }));
     $('chartBanner').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
@@ -220,6 +273,7 @@ function renderAll() {
     renderWuxing(r);
     renderGeju(r);
     renderSuiyun(r);
+    renderDynamic(r);
     renderLiuyue(r);
     renderDuanyu(r);
     renderHepanShell();
@@ -285,7 +339,7 @@ function renderMingpan(r) {
         r.pillars.map(function (p) { return pillarCard(p, r.shensha.dict); }).join('') + '</div>' +
         '<p style="margin-top:12px;font-size:13px;color:var(--ink-faint)">' + esc(m.solarTimeNote || '') + '</p></div>';
 
-    html += '<div class="card"><h2>节气与宫位</h2><div class="info-grid">' +
+    html += '<div class="card"><h2>节气司令与宫位</h2><div class="info-grid">' +
         '<div><span class="ik">月令</span>' + esc(m.monthJie) + ' ' + esc(m.monthJieTime) + '（' + esc(m.monthJieElapsed) + '）</div>' +
         '<div><span class="ik">下节</span>' + esc(m.nextJie) + ' ' + esc(m.nextJieTime) + '（' + esc(m.nextJieIn) + '）</div>' +
         '<div><span class="ik">司令</span>' + esc(m.siLingText) + '</div>' +
@@ -294,9 +348,14 @@ function renderMingpan(r) {
         '<div><span class="ik">胎元</span>' + (m.taiYuan ? esc(m.taiYuan.ganzhi) : '—') + '</div>' +
         '<div><span class="ik">胎息</span>' + (m.taiXi ? esc(m.taiXi.ganzhi) : '—') + '</div>' +
         '<div><span class="ik">日空</span>' + esc(m.kongWang) + '</div>' +
-        '</div>' +
-        (m.taiXi && m.taiXi.note ? '<p style="font-size:12.5px;color:var(--ink-faint)">' + esc(m.taiXi.note) + '；' + esc(m.shenGong ? m.shenGong.note : '') + '</p>' : '') +
         '</div>';
+    if (c.siLing && c.siLing.totalDays) {
+        var slPct = Math.min(100, Math.max(0, Math.round(c.siLing.elapsed / c.siLing.totalDays * 100)));
+        html += '<div class="bar-row" style="margin-top:8px;grid-template-columns:80px 1fr 110px"><span>人元司令</span>' +
+            '<div class="bar-track"><div class="bar-fill wx-bg-' + esc(c.siLing.wx) + '" style="width:' + slPct + '%"></div></div>' +
+            '<span class="bar-val">' + esc(c.siLing.elapsed + '/' + c.siLing.totalDays + '天') + '</span></div>';
+    }
+    html += (m.taiXi && m.taiXi.note ? '<p style="font-size:12.5px;color:var(--ink-faint)">' + esc(m.taiXi.note) + '；' + esc(m.shenGong ? m.shenGong.note : '') + '</p>' : '') + '</div>';
 
     html += '<div class="card"><h2>干支关系</h2>';
     if (r.relationships.length) {
@@ -304,7 +363,7 @@ function renderMingpan(r) {
             return '<div class="rel-item"><span class="rel-type">' + esc(x.type) + '</span><span class="rel-pair">' + esc(x.pair) + '</span>' +
                 '<span class="rel-note">' + esc(x.positions) + ' · ' + esc(x.effect || x.note) + '</span></div>';
         }).join('') + '</div>';
-    } else html += '<p>原局干支无显著合冲刑害。</p>';
+    } else html += '<p>原局干支无显著合冲刑害破。</p>';
     html += '<h3>伏吟反吟</h3><p>' + esc(r.fuyin.text) + '</p>';
     if (r.model.kongEffects && r.model.kongEffects.length) {
         html += '<h3>空亡入论</h3><div class="rel-list">' + r.model.kongEffects.map(function (k) {
@@ -312,6 +371,20 @@ function renderMingpan(r) {
         }).join('') + '</div>';
     }
     html += '</div>';
+
+    if (r.changShengMatrix) {
+        html += '<div class="card"><h2>十二长生全盘矩阵 · 纳音 · 称骨</h2>' +
+            '<div class="tbl-wrap"><table><thead><tr><th>天干 \\ 地支</th>' +
+            r.changShengMatrix.rows[0].stages.map(function (st) { return '<th>' + esc(st.pillarName + ' ' + st.zhi) + '</th>'; }).join('') +
+            '</tr></thead><tbody>' +
+            r.changShengMatrix.rows.map(function (row) {
+                return '<tr' + (row.isDay ? ' class="row-current"' : '') + '><td><b>' + esc(row.pillarName + ' ' + row.gan) + (row.isDay ? '（日主）' : '') + '</b></td>' +
+                    row.stages.map(function (st) { return '<td>' + esc(st.stage) + '</td>'; }).join('') + '</tr>';
+            }).join('') + '</tbody></table></div>' +
+            '<h3>纳音生克</h3><p style="font-size:13.5px;color:var(--ink-soft)">' + esc(r.nayin.summary) + '</p>' +
+            (r.boneWeight ? '<h3>传统民俗称骨</h3><p style="font-size:13.5px;color:var(--ink-soft)"><b>' + esc(r.boneWeight.text) + '</b> — ' + esc(r.boneWeight.note) + '</p>' : '') +
+            '</div>';
+    }
 
     if (r.xiaoyun.list.length) {
         html += '<div class="card"><h2>小运（起运前）</h2><p style="font-size:13px;color:var(--ink-faint)">' + esc(r.xiaoyun.text) + '</p>' +
@@ -420,6 +493,14 @@ function renderWuxing(r) {
             return '<tr><td>' + esc(p ? p.name : n.pillarKey) + '</td><td class="gz-cell">' + wxSpan(n.char, n.wx) + '</td><td>' + esc(n.wx) + '</td>' +
                 '<td>' + n.power.toFixed(2) + '</td><td class="note-cell">' + esc(root) + '</td></tr>';
         }).join('') + '</tbody></table></div></div>';
+
+    if (r.mangPai) {
+        html += '<div class="card"><h2>盲派体用与做功精解</h2>' +
+            '<p style="font-size:14px">' + esc(r.mangPai.summary) + '</p>' +
+            '<div class="rel-list" style="margin-top:10px">' + r.mangPai.workMethods.map(function (w) {
+                return '<div class="rel-item"><span class="rel-type">' + esc(w.type) + '</span><span class="rel-note">' + esc(w.desc) + '</span></div>';
+            }).join('') + '</div></div>';
+    }
     $('page-wuxing').innerHTML = html;
 }
 
@@ -427,9 +508,10 @@ function renderWuxing(r) {
 function renderGeju(r) {
     var g = r.geju, y = r.yongshen;
     var html = '<div class="card"><h2>格局</h2>' +
-        '<p style="font-size:22px;font-weight:700;letter-spacing:3px">' + esc(g.name) +
+        '<p style="font-size:22px;font-weight:700;letter-spacing:3px">' + esc(g.subName || g.name) +
         ' <span class="lv-tag ' + lvCls(g.success.level) + '">' + esc(g.success.status) + '</span></p>' +
         '<p>' + esc(g.basis) + '</p>' +
+        (g.shunNi ? '<p style="font-size:13px;color:var(--ink-soft)">《子平真诠》用格法：<b>' + esc(g.shunNi) + '</b> ｜ 相神：<b>' + esc(g.xiangShen) + '</b> ｜ 忌避：<b>' + esc(g.jiShen) + '</b></p>' : '') +
         '<p style="color:var(--ink-soft)">' + esc(g.description) + '</p>' +
         '<p style="font-size:13.5px">成败：' + esc(g.success.reason) + '</p>' +
         '<div class="tag-row">' + g.success.combos.map(function (x) { return '<span class="tag" style="color:var(--good)">成 · ' + esc(x) + '</span>'; }).join('') +
@@ -479,20 +561,65 @@ function renderGeju(r) {
     $('page-geju').innerHTML = html;
 }
 
-/* ---------------- 岁运页 ---------------- */
+/* ---------------- 岁运页（含全人生大运流年交互曲线） ---------------- */
+function lifeCurveSvg(r) {
+    var curve = r.lifeCurve || [];
+    if (!curve.length) return '';
+    var W = 900, H = 220, padL = 36, padR = 16, padT = 22, padB = 34;
+    var plotW = W - padL - padR, plotH = H - padT - padB;
+    var yMid = padT + plotH / 2;
+    var pts = curve.map(function (pt, idx) {
+        var x = padL + (curve.length > 1 ? idx / (curve.length - 1) * plotW : plotW / 2);
+        var y = yMid - Math.max(-70, Math.min(70, pt.score)) / 70 * (plotH / 2);
+        return { x: x, y: y, pt: pt };
+    });
+    var pathD = pts.map(function (p, i) { return (i === 0 ? 'M' : 'L') + p.x.toFixed(1) + ',' + p.y.toFixed(1); }).join(' ');
+    var areaD = pathD + ' L' + pts[pts.length - 1].x.toFixed(1) + ',' + yMid + ' L' + pts[0].x.toFixed(1) + ',' + yMid + ' Z';
+    var nowY = new Date(Date.now() + 8 * 3600000).getUTCFullYear();
+
+    var s = '<svg class="life-curve-svg" viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="全人生岁运曲线">' +
+        '<line x1="' + padL + '" y1="' + yMid + '" x2="' + (W - padR) + '" y2="' + yMid + '" stroke="#c9bda3" stroke-dasharray="4 4"/>' +
+        '<text x="6" y="' + (padT + 8) + '" font-size="11" fill="#3a7d5c">吉</text>' +
+        '<text x="6" y="' + (yMid + 4) + '" font-size="11" fill="#8a8478">0</text>' +
+        '<text x="6" y="' + (H - padB) + '" font-size="11" fill="#b5402a">凶</text>' +
+        '<path d="' + areaD + '" fill="rgba(181, 64, 42, 0.08)"/>' +
+        '<path d="' + pathD + '" fill="none" stroke="#b5402a" stroke-width="2"/>';
+
+    pts.forEach(function (p, idx) {
+        var pt = p.pt;
+        var isCur = pt.year === nowY;
+        var col = pt.score >= 15 ? '#3a7d5c' : (pt.score <= -15 ? '#b5402a' : '#8a8478');
+        if (idx % 10 === 0 || pt.isHandoverYear || isCur) {
+            s += '<line x1="' + p.x.toFixed(1) + '" y1="' + padT + '" x2="' + p.x.toFixed(1) + '" y2="' + (H - padB) + '" stroke="' + (isCur ? '#b5402a' : '#e8e0cd') + '"' + (isCur ? ' stroke-width="1.5"' : '') + '/>' +
+                '<text x="' + p.x.toFixed(1) + '" y="' + (H - 12) + '" text-anchor="middle" font-size="10.5" fill="' + (isCur ? '#b5402a' : '#8a8478') + '">' + pt.age + '岁(' + pt.year + ')</text>';
+        }
+        s += '<circle class="lc-dot" data-year="' + pt.year + '" cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="' + (isCur ? 5 : 3) + '" fill="' + (isCur ? '#1c1a17' : col) + '" style="cursor:pointer">' +
+            '<title>' + pt.year + ' ' + pt.ganzhi + '（' + pt.age + '虚岁 · ' + pt.dayunGanzhi + '运）：' + pt.score + '分（' + pt.level + '）' + (pt.isHandoverYear ? ' · 大运交运年' : '') + ' — 点击透视动态</title></circle>';
+    });
+    s += '</svg>';
+    return s;
+}
+
 function renderSuiyun(r) {
     var dy = r.dayun;
-    var html = '<div class="card"><h2>大运</h2>' +
-        '<p style="font-size:13.5px;color:var(--ink-soft)">' + esc(dy.direction) + ' · ' + esc(dy.directionReason) + ' · ' + esc(dy.startText) + '起运（' + esc(dy.startDate) + '）</p>' +
-        '<div class="dayun-strip">' + dy.list.map(function (d, i) {
+    var html = '<div class="card"><h2>大运与交运时刻</h2>' +
+        '<p style="font-size:13.5px;color:var(--ink-soft)">' + esc(dy.direction) + ' · ' + esc(dy.directionReason) + '（顺逆至<b>' + esc(dy.targetJie || '') + '</b> ' + esc(dy.targetJieTime || '') + '，距 ' + esc(dy.daysToJie || '') + ' 天）</p>' +
+        '<p style="font-size:13px;color:var(--cinnabar)">' + esc(dy.startText) + '起运（约 ' + esc(dy.startDate) + '） · ' + esc(dy.handoverRule || '') + '</p>' +
+        '<div class="dayun-strip" style="margin-top:10px">' + dy.list.map(function (d, i) {
             return '<div class="dy-cell' + (d.isCurrent ? ' current' : '') + '" data-dy="' + i + '" title="' + esc(d.notes.join('；')) + '">' +
                 '<div class="dy-gz">' + wxSpan(d.gan, d.ganWx) + wxSpan(d.zhi, d.zhiWx) + '</div>' +
-                '<div class="dy-age">' + d.ageStart + '–' + d.ageEnd + '岁</div>' +
+                '<div class="dy-age">' + d.ageStart + '–' + d.ageEnd + '周岁</div>' +
                 '<div class="dy-age">' + d.yearStart + '–' + d.yearEnd + '</div>' +
                 '<div class="dy-score ' + scoreCls(d.score) + '">' + (d.score > 0 ? '+' : '') + pct1(d.score) + '</div>' +
                 '<div><span class="lv-tag ' + lvCls(d.levelKey) + '">' + esc(d.level) + '</span></div></div>';
         }).join('') + '</div>' +
-        '<p style="font-size:12px;color:var(--ink-faint);margin-top:8px">点击大运可筛选对应流年。</p></div>';
+        '<p style="font-size:12px;color:var(--ink-faint);margin-top:8px">点击上方大运柱可筛选下方对应流年。</p></div>';
+
+    if (r.lifeCurve && r.lifeCurve.length) {
+        html += '<div class="card"><h2>全人生运势起伏曲线（0–89岁）</h2>' +
+            '<p style="font-size:12.5px;color:var(--ink-faint)">点击曲线上任意年份圆点，直接跳转「动态推演」透视该年大运流年交互细节。</p>' +
+            '<div class="life-curve-wrap">' + lifeCurveSvg(r) + '</div></div>';
+    }
 
     html += '<div class="card"><h2>人生窗口（应期年月联动）</h2><div class="liuyue-grid">';
     var wins = r.milestones.windows;
@@ -515,7 +642,7 @@ function renderSuiyun(r) {
         '<button type="button" class="seg-btn' + (state.liunianFilter === 'future' ? ' active' : '') + '" data-lf="future">未来十年</button>' +
         '<button type="button" class="seg-btn' + (state.liunianFilter === 'past' ? ' active' : '') + '" data-lf="past">过去复盘</button>' +
         '<button type="button" class="seg-btn' + (state.liunianFilter === 'all' ? ' active' : '') + '" data-lf="all">全部</button>' +
-        '</div><div class="tbl-wrap"><table><thead><tr><th>年份</th><th>干支</th><th>虚岁</th><th>大运</th><th>十神</th><th>评分</th><th>等级</th><th>要点</th></tr></thead><tbody id="liunianBody"></tbody></table></div></div>';
+        '</div><div class="tbl-wrap"><table><thead><tr><th>年份</th><th>干支</th><th>虚岁</th><th>大运</th><th>十神</th><th>评分</th><th>等级</th><th>要点与动态</th></tr></thead><tbody id="liunianBody"></tbody></table></div></div>';
 
     $('page-suiyun').innerHTML = html;
     document.querySelectorAll('#liunianFilter .seg-btn').forEach(function (b) {
@@ -530,6 +657,14 @@ function renderSuiyun(r) {
             state.liunianFilter = Number(cell.dataset.dy);
             document.querySelectorAll('#liunianFilter .seg-btn').forEach(function (x) { x.classList.remove('active'); });
             renderLiunianRows();
+        });
+    });
+    document.querySelectorAll('.lc-dot').forEach(function (dot) {
+        dot.addEventListener('click', function () {
+            state.dynOpts.year = Number(dot.dataset.year);
+            state.dynOpts.dayunIdx = null;
+            renderDynamic(state.report);
+            switchBaziTab('dynamic');
         });
     });
     renderLiunianRows();
@@ -549,43 +684,199 @@ function renderLiunianRows() {
     });
     $('liunianBody').innerHTML = list.map(function (n) {
         return '<tr class="' + (n.isCurrent ? 'row-current ' : '') + 'row-' + n.levelKey + '">' +
-            '<td>' + n.year + (n.isCurrent ? ' <b style="color:var(--cinnabar)">今年</b>' : '') + '</td>' +
+            '<td>' + n.year + (n.isCurrent ? ' <b style="color:var(--cinnabar)">今年</b>' : '') + (n.isHandoverYear ? ' <span class="tag">交运</span>' : '') + '</td>' +
             '<td class="gz-cell">' + wxSpan(n.gan, n.ganWx) + wxSpan(n.zhi, n.zhiWx) + '</td>' +
             '<td>' + n.age + '</td><td class="gz-cell">' + esc(n.dayunGanzhi) + '</td>' +
             '<td>' + esc(n.shishen) + '</td>' +
             '<td class="' + scoreCls(n.score) + '">' + (n.score > 0 ? '+' : '') + pct1(n.score) + '</td>' +
             '<td><span class="lv-tag ' + lvCls(n.levelKey) + '">' + esc(n.level) + '</span> <span style="color:var(--earth)">' + stars(n.stars) + '</span></td>' +
-            '<td class="note-cell">' + esc(n.notes.slice(0, 3).join('；')) + '</td></tr>';
+            '<td class="note-cell">' + esc(n.notes.slice(0, 3).join('；')) +
+            ' <button type="button" class="btn small ghost" data-dyn-year="' + n.year + '" style="margin-left:4px">透视</button></td></tr>';
     }).join('');
+    document.querySelectorAll('[data-dyn-year]').forEach(function (b) {
+        b.addEventListener('click', function () {
+            state.dynOpts.year = Number(b.dataset.dynYear);
+            state.dynOpts.dayunIdx = null;
+            renderDynamic(state.report);
+            switchBaziTab('dynamic');
+        });
+    });
 }
 
-/* ---------------- 流月页 ---------------- */
+/* ---------------- 动态推演页（大运 × 流年 × 流月 × 流日 × 流时） ---------------- */
+function renderDynamic(r) {
+    var nowY = new Date(Date.now() + 8 * 3600000).getUTCFullYear();
+    var opts = state.dynOpts || {};
+    var year = opts.year || nowY;
+    var monthIndex = opts.monthIndex != null ? opts.monthIndex : 0;
+    var dyn = B.analyzeDynamicLuck(r, {
+        year: year,
+        dayunIdx: opts.dayunIdx,
+        monthIndex: monthIndex,
+        dateStr: opts.dateStr || '',
+        hourIdx: opts.hourIdx
+    });
+    var lyObj = I.computeLiuYue(r.chart, r.model, r.yongshen, r.strength, r.dayun, year);
+    var riObj = B.computeLiuRi(r.chart, r.model, r.yongshen, r.strength, r.dayun, year, monthIndex);
+
+    var html = '<div class="card"><h2>八字多柱动态推演（岁运并参）</h2>' +
+        '<p style="font-size:13px;color:var(--ink-faint)">实时叠加【原局四柱 + 大运 + 流年 + 流月 + 流日 + 流时】，重算动态五行占比、日主强弱飘移、寒暖燥湿与跨层合冲刑害开库。</p>' +
+        '<div class="dyn-controls" style="margin-top:12px">' +
+        '<label class="field"><span class="field-label">流年年份</span><input type="number" id="dynYear" min="1900" max="2100" value="' + year + '"></label>' +
+        '<label class="field"><span class="field-label">大运（默认随年匹配）</span><select id="dynDayun"><option value="">随年份自动匹配</option>' +
+        r.dayun.list.map(function (d, i) {
+            return '<option value="' + i + '"' + (opts.dayunIdx === i ? ' selected' : '') + '>' + esc(d.ganzhi) + '（' + d.ageStart + '–' + d.ageEnd + '岁/' + d.yearStart + '–' + d.yearEnd + '）</option>';
+        }).join('') + '</select></label>' +
+        '<label class="field"><span class="field-label">流月（十二节气月）</span><select id="dynMonth">' +
+        lyObj.list.map(function (m, i) {
+            return '<option value="' + i + '"' + (monthIndex === i ? ' selected' : '') + '>' + esc(m.month + ' ' + m.ganzhi + '（' + m.jieqi + '起）') + '</option>';
+        }).join('') + '</select></label>' +
+        '<label class="field"><span class="field-label">流日（可选）</span><select id="dynDay"><option value="">不叠加流日</option>' +
+        riObj.days.map(function (d) {
+            return '<option value="' + d.date + '"' + (opts.dateStr === d.date ? ' selected' : '') + '>' + d.date.slice(5) + ' ' + esc(d.ganzhi) + '（' + esc(d.jianChu) + '日）</option>';
+        }).join('') + '</select></label>' +
+        '<label class="field"><span class="field-label">流时（须先选流日）</span><select id="dynHour"><option value="">不叠加流时</option>' +
+        I.ZHI.map(function (z, i) {
+            return '<option value="' + i + '"' + (opts.hourIdx === i ? ' selected' : '') + '>' + z + '时</option>';
+        }).join('') + '</select></label>' +
+        '</div>';
+
+    /* 叠柱横幅 */
+    html += '<div class="banner-pillars" style="justify-content:center;flex-wrap:wrap;margin:10px 0">' +
+        r.pillars.map(function (p) { return '<span><small style="font-size:11px;color:var(--ink-faint);display:block">' + esc(p.name) + '</small>' + (p.unknown ? '？？' : wxSpan(p.gan, p.ganWx) + wxSpan(p.zhi, p.zhiWx)) + '</span>'; }).join('') +
+        (dyn.dayun ? '<span style="border:1px solid var(--cinnabar)"><small style="font-size:11px;color:var(--cinnabar);display:block">大运</small>' + wxSpan(dyn.dayun.gan, dyn.dayun.ganWx) + wxSpan(dyn.dayun.zhi, dyn.dayun.zhiWx) + '</span>' : '') +
+        '<span style="border:1px solid var(--cinnabar)"><small style="font-size:11px;color:var(--cinnabar);display:block">流年' + dyn.year + '</small>' + wxSpan(dyn.liunian.gan, dyn.liunian.ganWx) + wxSpan(dyn.liunian.zhi, dyn.liunian.zhiWx) + '</span>' +
+        (dyn.liuyue ? '<span style="border:1px solid var(--earth)"><small style="font-size:11px;color:var(--earth);display:block">流月</small>' + wxSpan(dyn.liuyue.gan, dyn.liuyue.ganWx) + wxSpan(dyn.liuyue.zhi, dyn.liuyue.zhiWx) + '</span>' : '') +
+        (dyn.liuri ? '<span style="border:1px solid var(--water)"><small style="font-size:11px;color:var(--water);display:block">流日</small>' + wxSpan(dyn.liuri.gan, dyn.liuri.ganWx) + wxSpan(dyn.liuri.zhi, dyn.liuri.zhiWx) + '</span>' : '') +
+        (dyn.liushi ? '<span style="border:1px solid var(--wood)"><small style="font-size:11px;color:var(--wood);display:block">流时</small>' + wxSpan(dyn.liushi.gan, dyn.liushi.ganWx) + wxSpan(dyn.liushi.zhi, dyn.liushi.zhiWx) + '</span>' : '') +
+        '</div>' +
+        '<p style="text-align:center;font-size:15px;margin-top:8px">综合动态态势：<b class="' + scoreCls(dyn.compositeScore) + '" style="font-size:20px">' + (dyn.compositeScore > 0 ? '+' : '') + pct1(dyn.compositeScore) + '</b> <span class="lv-tag ' + lvCls(dyn.compositeScore >= 15 ? 'good' : dyn.compositeScore <= -15 ? 'bad' : 'mid') + '">' + esc(dyn.level) + '</span> ｜ ' + esc(dyn.strengthShift) + '</p></div>';
+
+    /* 五行能量变化对比 & 动态强弱气候 */
+    html += '<div class="dyn-compare-grid"><div class="card" style="margin-top:0"><h2>五行动态增减</h2>';
+    WX5.forEach(function (w) {
+        var nat = dyn.natalPercent[w], cur = dyn.dynamicPercent[w], diff = dyn.deltaPercent[w];
+        var dCls = diff > 0.5 ? 'delta-pos' : (diff < -0.5 ? 'delta-neg' : 'delta-flat');
+        html += '<div class="bar-row" style="grid-template-columns:40px 1fr 125px"><span class="wx-' + w + '" style="font-weight:700">' + w + '</span>' +
+            '<div class="bar-track"><div class="bar-fill wx-bg-' + w + '" style="width:' + Math.min(cur, 100) + '%"></div></div>' +
+            '<span class="bar-val">' + pct1(nat) + '→' + pct1(cur) + '% <span class="' + dCls + '">(' + (diff > 0 ? '+' : '') + pct1(diff) + ')</span></span></div>';
+    });
+    html += '<div style="margin-top:12px;font-size:13px;color:var(--ink-soft)">' +
+        '<div>日主强弱：<b>' + esc(dyn.natalStatus) + ' ' + pct1(dyn.natalRatio) + '%</b> → <b>' + esc(dyn.dynamicStatus) + ' ' + pct1(dyn.dynamicRatio) + '%</b></div>' +
+        '<div>动态调候：寒暖 <b>' + dyn.warmth + '</b>/100 · 燥湿 <b>' + dyn.dryness + '</b>/100</div></div></div>';
+
+    html += '<div class="card" style="margin-top:0"><h2>岁运引动与神煞</h2>';
+    if (dyn.triggers.length) {
+        html += '<div class="tag-row">' + dyn.triggers.map(function (t) { return '<span class="tag" style="border-color:var(--cinnabar);color:var(--cinnabar)">' + esc(t) + '</span>'; }).join('') + '</div>';
+    } else html += '<p style="font-size:13px;color:var(--ink-faint)">所选时段与原局无重大刑冲开库触发。</p>';
+    if (dyn.shensha.length) {
+        html += '<h3>岁运神煞</h3><div class="tag-row">' + dyn.shensha.map(function (s) { return '<span class="tag">' + esc(s) + '</span>'; }).join('') + '</div>';
+    }
+    html += '<h3>跨层干支关系明细</h3>';
+    if (dyn.relations.length) {
+        html += '<div class="rel-list" style="max-height:220px;overflow-y:auto">' + dyn.relations.map(function (x) {
+            return '<div class="rel-item"><span class="rel-type">' + esc(x.type) + '</span><span class="rel-pair">' + esc(x.pair) + '</span>' +
+                '<span class="rel-note">' + esc(x.positions) + ' · ' + esc(x.note) + '</span></div>';
+        }).join('') + '</div>';
+    } else html += '<p style="font-size:13px">无跨层合冲。</p>';
+    html += '</div></div>';
+
+    html += '<div class="card"><h2>分领域动态断语</h2>' + dyn.verdicts.map(function (v) {
+        return '<div class="advice-card"><div class="advice-kicker">' + esc(v.domain) + '</div><div class="advice-body">' + esc(v.text) + '</div></div>';
+    }).join('') + '</div>';
+
+    $('page-dynamic').innerHTML = html;
+
+    function updateDyn() {
+        var yVal = parseInt($('dynYear').value, 10);
+        if (yVal >= 1900 && yVal <= 2100) state.dynOpts.year = yVal;
+        var dyVal = $('dynDayun').value;
+        state.dynOpts.dayunIdx = dyVal === '' ? null : parseInt(dyVal, 10);
+        state.dynOpts.monthIndex = parseInt($('dynMonth').value, 10);
+        state.dynOpts.dateStr = $('dynDay').value;
+        var hVal = $('dynHour').value;
+        state.dynOpts.hourIdx = hVal === '' ? null : parseInt(hVal, 10);
+        renderDynamic(state.report);
+    }
+    ['dynYear', 'dynDayun', 'dynMonth', 'dynDay', 'dynHour'].forEach(function (id) {
+        $(id).addEventListener('change', updateDyn);
+    });
+}
+
+/* ---------------- 流月日时页（流月 → 流日黄历 → 流时黄道） ---------------- */
 function renderLiuyue(r) {
     var nowY = new Date(Date.now() + 8 * 3600000).getUTCFullYear();
     var year = state.liuyueYear || nowY;
     var data = year === nowY ? r.liuyue : I.computeLiuYue(r.chart, r.model, r.yongshen, r.strength, r.dayun, year);
-    var html = '<div class="card"><h2>流月推演</h2>' +
+    if (state.liuyueMonthIdx == null) {
+        var curM = 0;
+        data.list.forEach(function (m, i) { if (m.isCurrent) curM = i; });
+        state.liuyueMonthIdx = curM;
+    }
+    var mIdx = Math.min(11, Math.max(0, state.liuyueMonthIdx));
+    var liuRi = B.computeLiuRi(r.chart, r.model, r.yongshen, r.strength, r.dayun, year, mIdx);
+    if (!state.liuriDate || !liuRi.days.some(function (d) { return d.date === state.liuriDate; })) {
+        var todayHit = liuRi.days.filter(function (d) { return d.isToday; })[0];
+        state.liuriDate = todayHit ? todayHit.date : liuRi.days[0].date;
+    }
+    var liuShi = B.computeLiuShi(r.chart, r.model, r.yongshen, r.strength, r.dayun, state.liuriDate);
+
+    var html = '<div class="card"><h2>流月推演（点击月卡下钻流日与流时）</h2>' +
         '<div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap">' +
         '<button type="button" class="btn small ghost" id="lyPrev">← 上年</button>' +
         '<b style="font-size:18px;letter-spacing:2px">' + data.year + ' ' + esc(data.yearGanzhi) + '年</b>' +
         '<button type="button" class="btn small ghost" id="lyNext">下年 →</button>' +
         '<input type="number" id="lyYearInput" min="1900" max="2100" value="' + data.year + '" style="width:90px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;font-family:var(--serif)">' +
         '<button type="button" class="btn small ghost" id="lyGo">跳转</button></div>' +
-        '<div class="liuyue-grid">' + data.list.map(function (mo) {
-            return '<div class="ly-card' + (mo.isCurrent ? ' current' : '') + '">' +
+        '<div class="liuyue-grid">' + data.list.map(function (mo, idx) {
+            return '<div class="ly-card' + (mo.isCurrent ? ' current' : '') + (idx === mIdx ? '" style="border:2px solid var(--cinnabar)' : '') + '" data-ly-m="' + idx + '" style="cursor:pointer">' +
                 '<div class="ly-head"><span class="ly-title">' + esc(mo.month) + ' ' + wxSpan(mo.gan, mo.ganWx) + wxSpan(mo.zhi, mo.zhiWx) + '</span>' +
                 '<span class="lv-tag ' + lvCls(mo.levelKey) + '">' + esc(mo.level) + ' <span class="' + scoreCls(mo.score) + '">' + (mo.score > 0 ? '+' : '') + pct1(mo.score) + '</span></span></div>' +
                 '<div class="ly-range">' + esc(mo.jieqi) + ' ' + esc(mo.start.slice(5, 16)) + ' → ' + esc(mo.end.slice(5, 16)) + ' · ' + esc(mo.shishen) + ' · ' + esc(mo.dayunGanzhi === '未起运' ? '未起运' : mo.dayunGanzhi + '运') + (mo.isCurrent ? ' · <b style="color:var(--cinnabar)">本月</b>' : '') + '</div>' +
-                (mo.notes.length ? '<ul class="ly-notes">' + mo.notes.slice(0, 4).map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') + '</ul>' : '') +
+                (mo.notes.length ? '<ul class="ly-notes">' + mo.notes.slice(0, 3).map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') + '</ul>' : '') +
                 '</div>';
         }).join('') + '</div></div>';
+
+    html += '<div class="card"><h2>流日择吉（' + esc(liuRi.month.month + ' ' + liuRi.month.ganzhi + ' · ' + liuRi.month.jieqi + '令') + '）</h2>' +
+        '<p style="font-size:12.5px;color:var(--ink-faint)">含每日干支、十神、建除十二神与动态评分；点击任意日期展开当日十二时辰黄道推演。</p>' +
+        '<div class="liuri-grid">' + liuRi.days.map(function (d) {
+            return '<div class="liuri-cell' + (d.isToday ? ' today' : '') + (d.date === state.liuriDate ? ' active' : '') + '" data-ri-date="' + d.date + '" title="' + esc(d.jianChuNote + '；' + d.notes.join('；')) + '">' +
+                '<div style="display:flex;justify-content:space-between"><b>' + d.date.slice(5) + ' ' + esc(d.weekday.slice(2)) + '</b><span class="' + scoreCls(d.score) + '">' + (d.score > 0 ? '+' : '') + pct1(d.score) + '</span></div>' +
+                '<div style="margin:2px 0">' + wxSpan(d.gan, d.ganWx) + wxSpan(d.zhi, d.zhiWx) + '日 <span style="color:var(--ink-faint)">' + esc(d.shishen) + '</span></div>' +
+                '<div style="font-size:11px;color:var(--ink-soft)">' + esc(d.lunarText) + ' · <b style="color:' + (d.jianChuNature === '吉' ? 'var(--good)' : (d.jianChuNature === '凶' ? 'var(--bad)' : 'var(--mid)')) + '">' + esc(d.jianChu) + '日</b></div>' +
+                '</div>';
+        }).join('') + '</div></div>';
+
+    html += '<div class="card"><h2>流时推演（' + esc(liuShi.date + ' ' + liuShi.dayGanzhi) + '日 · 大运 ' + esc(liuShi.dayunGanzhi) + '）</h2>' +
+        '<div class="tbl-wrap"><table><thead><tr><th>时辰</th><th>区间</th><th>干支</th><th>十神</th><th>黄道十二神</th><th>评分</th><th>要点</th></tr></thead><tbody>' +
+        liuShi.list.map(function (sh) {
+            return '<tr class="row-' + sh.levelKey + '"><td>' + esc(sh.zhi) + '时</td><td>' + esc(sh.range) + '</td>' +
+                '<td class="gz-cell">' + wxSpan(sh.gan, sh.ganWx) + wxSpan(sh.zhi, sh.zhiWx) + '</td>' +
+                '<td>' + esc(sh.shishen) + '</td>' +
+                '<td><span class="lv-tag ' + (sh.huangDaoNature === '吉' ? 'lv-good' : 'lv-bad') + '">' + esc(sh.huangDao + '·' + sh.huangDaoNature) + '</span></td>' +
+                '<td class="' + scoreCls(sh.score) + '">' + (sh.score > 0 ? '+' : '') + pct1(sh.score) + '</td>' +
+                '<td class="note-cell">' + esc(sh.notes.slice(0, 2).join('；')) + '</td></tr>';
+        }).join('') + '</tbody></table></div></div>';
+
     $('page-liuyue').innerHTML = html;
-    $('lyPrev').addEventListener('click', function () { state.liuyueYear = data.year - 1; renderLiuyue(state.report); });
-    $('lyNext').addEventListener('click', function () { state.liuyueYear = data.year + 1; renderLiuyue(state.report); });
+    $('lyPrev').addEventListener('click', function () { state.liuyueYear = data.year - 1; state.liuyueMonthIdx = 0; renderLiuyue(state.report); });
+    $('lyNext').addEventListener('click', function () { state.liuyueYear = data.year + 1; state.liuyueMonthIdx = 0; renderLiuyue(state.report); });
     $('lyGo').addEventListener('click', function () {
         var y = parseInt($('lyYearInput').value, 10);
-        if (y >= 1900 && y <= 2100) { state.liuyueYear = y; renderLiuyue(state.report); }
+        if (y >= 1900 && y <= 2100) { state.liuyueYear = y; state.liuyueMonthIdx = 0; renderLiuyue(state.report); }
         else toast('年份须在 1900–2100 之间');
+    });
+    document.querySelectorAll('[data-ly-m]').forEach(function (card) {
+        card.addEventListener('click', function () {
+            state.liuyueMonthIdx = Number(card.dataset.lyM);
+            renderLiuyue(state.report);
+        });
+    });
+    document.querySelectorAll('[data-ri-date]').forEach(function (cell) {
+        cell.addEventListener('click', function () {
+            state.liuriDate = cell.dataset.riDate;
+            renderLiuyue(state.report);
+        });
     });
 }
 
@@ -1052,13 +1343,32 @@ function batchCsv() {
 
 /* ---------------- 分页 ---------------- */
 function initTabs() {
-    document.querySelectorAll('.tab').forEach(function (t) {
+    document.querySelectorAll('#tabs .tab').forEach(function (t) {
         t.addEventListener('click', function () {
-            document.querySelectorAll('.tab').forEach(function (x) { x.classList.toggle('active', x === t); });
-            document.querySelectorAll('.tab-page').forEach(function (p) { p.classList.toggle('active', p.id === 'page-' + t.dataset.tab); });
+            switchBaziTab(t.dataset.tab);
+        });
+    });
+    document.querySelectorAll('#domainNav .domain-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            switchDomain(btn.dataset.domain);
         });
     });
 }
+
+window.AppShared = {
+    getState: function () { return state; },
+    readForm: readForm,
+    toast: toast,
+    esc: esc,
+    el: el,
+    wxSpan: wxSpan,
+    scoreCls: scoreCls,
+    lvCls: lvCls,
+    stars: stars,
+    pct1: pct1,
+    switchDomain: switchDomain,
+    computeAll: compute
+};
 
 /* ---------------- 初始化 ---------------- */
 function init() {
@@ -1073,7 +1383,7 @@ function init() {
     $('btnShare').addEventListener('click', shareCurrent);
     $('btnExport').addEventListener('click', exportReport);
     $('btnPrint').addEventListener('click', function () {
-        if (!state.report) { toast('请先排盘'); return; }
+        if (!state.report && document.querySelector('#domain-bazi.active')) { toast('请先排盘'); return; }
         window.print();
     });
     $('btnExportCases').addEventListener('click', function () {

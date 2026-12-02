@@ -3,22 +3,27 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>子平命盘 · 学者工具</title>
-<meta name="description" content="子平八字排盘与岁运推演：真太阳时、节气查表、格局用神量化、岁运应期、案例复盘。纯前端单引擎，离线可用。">
+<title>天机堪舆 · 子平八字 · 紫微斗数 · 罗盘地理全书</title>
+<meta name="description" content="子平八字全息排盘与动态岁运推演、紫微斗数天地人三盘四化飞星、多制式罗盘与太阳真北/GPS/户型叠盘堪舆地理优化。纯前端精密引擎，离线可用。">
 <link rel="stylesheet" href="css/style.css">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23b5402a'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle' fill='%23f7f2e7' font-family='serif'%3E命%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23b5402a'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle' fill='%23f7f2e7' font-family='serif'%3E盘%3C/text%3E%3C/svg%3E">
 </head>
 <body>
 
 <header class="site-header">
     <div class="wrap header-inner">
         <div class="brand">
-            <span class="seal" aria-hidden="true">命</span>
+            <span class="seal" aria-hidden="true">易</span>
             <div class="brand-text">
-                <h1>子平命盘</h1>
-                <p>学者工具 · 量化子平 · 离线单引擎</p>
+                <h1>天机堪舆全书</h1>
+                <p>子平命理 · 紫微斗数 · 罗盘堪舆 · 精密离线单引擎</p>
             </div>
         </div>
+        <nav class="domain-nav" id="domainNav" aria-label="三大工作台">
+            <button type="button" class="domain-btn active" data-domain="bazi">子平八字</button>
+            <button type="button" class="domain-btn" data-domain="ziwei">紫微斗数</button>
+            <button type="button" class="domain-btn" data-domain="luopan">罗盘堪舆</button>
+        </nav>
         <nav class="header-actions" aria-label="全局操作">
             <button type="button" class="btn ghost" id="btnCases">案例库</button>
             <button type="button" class="btn ghost" id="btnShare">分享</button>
@@ -30,7 +35,7 @@
 
 <main class="wrap">
 
-    <!-- ======================= 输入区 ======================= -->
+    <!-- ======================= 共享生辰录入区（八字 & 紫微 & 人宅合参共用） ======================= -->
     <section class="card input-card" id="inputCard" aria-label="排盘输入">
         <form id="birthForm" autocomplete="off">
             <div class="input-grid">
@@ -74,13 +79,17 @@
                     </select>
                 </label>
                 <label class="field field-wide">
-                    <span class="field-label">出生地（经度校正）</span>
-                    <input type="text" id="fCity" list="cityList" placeholder="输入城市，如：乌鲁木齐 /  London">
+                    <span class="field-label">出生地（经纬度校正与地理原点）</span>
+                    <input type="text" id="fCity" list="cityList" placeholder="输入城市，如：北京 / 乌鲁木齐 / London">
                     <datalist id="cityList"></datalist>
                 </label>
                 <label class="field">
                     <span class="field-label">经度 °E</span>
-                    <input type="number" id="fLon" step="0.01" min="-180" max="180" value="120">
+                    <input type="number" id="fLon" step="0.01" min="-180" max="180" value="116.40">
+                </label>
+                <label class="field">
+                    <span class="field-label">纬度 °N</span>
+                    <input type="number" id="fLat" step="0.01" min="-90" max="90" value="39.90">
                 </label>
                 <label class="field">
                     <span class="field-label">时区</span>
@@ -89,8 +98,8 @@
                 <div class="field">
                     <span class="field-label">真太阳时</span>
                     <div class="seg">
-                        <button type="button" class="seg-btn" data-name="trueSolar" data-value="1">启用</button>
-                        <button type="button" class="seg-btn active" data-name="trueSolar" data-value="0">关闭</button>
+                        <button type="button" class="seg-btn active" data-name="trueSolar" data-value="1">启用</button>
+                        <button type="button" class="seg-btn" data-name="trueSolar" data-value="0">关闭</button>
                     </div>
                 </div>
                 <div class="field">
@@ -117,47 +126,60 @@
                 </div>
             </div>
             <div class="input-foot">
-                <button type="submit" class="btn primary" id="btnCompute">排盘</button>
+                <button type="submit" class="btn primary" id="btnCompute">全盘推演</button>
+                <button type="button" class="btn ghost" id="btnNowDemo">此刻 / 示例生辰</button>
                 <button type="button" class="btn ghost" id="btnSaveCase" disabled>存入案例库</button>
-                <span class="input-note" id="inputNote">节气查表 1900–2100 · 真太阳时含均时差 · 中国夏令时 1986–1991 自动识别</span>
+                <span class="input-note" id="inputNote">节气查表 1900–2100 · 真太阳时含均时差 · 八字/紫微/人宅堪舆三盘联动</span>
             </div>
         </form>
         <div class="warnings" id="warnings" hidden></div>
     </section>
 
-    <!-- ======================= 结果区 ======================= -->
-    <div id="resultArea" hidden>
+    <!-- ======================= 工作台 1：子平八字 ======================= -->
+    <div id="domain-bazi" class="domain-panel active">
+        <div id="resultArea" hidden>
+            <section class="card chart-banner" id="chartBanner" aria-label="命盘概要"></section>
 
-        <section class="card chart-banner" id="chartBanner" aria-label="命盘概要"></section>
+            <nav class="tabs" id="tabs" aria-label="八字结果分页">
+                <button type="button" class="tab active" data-tab="mingpan">命盘</button>
+                <button type="button" class="tab" data-tab="wuxing">五行与盲派</button>
+                <button type="button" class="tab" data-tab="geju">格局用神</button>
+                <button type="button" class="tab" data-tab="suiyun">大运流年</button>
+                <button type="button" class="tab" data-tab="dynamic">动态推演</button>
+                <button type="button" class="tab" data-tab="liuyue">流月日时</button>
+                <button type="button" class="tab" data-tab="duanyu">详批断语</button>
+                <button type="button" class="tab" data-tab="hepan">双人合盘</button>
+                <button type="button" class="tab" data-tab="fupan">事件复盘</button>
+                <button type="button" class="tab" data-tab="params">引擎参数</button>
+            </nav>
 
-        <nav class="tabs" id="tabs" aria-label="结果分页">
-            <button type="button" class="tab active" data-tab="mingpan">命盘</button>
-            <button type="button" class="tab" data-tab="wuxing">五行</button>
-            <button type="button" class="tab" data-tab="geju">格局用神</button>
-            <button type="button" class="tab" data-tab="suiyun">岁运</button>
-            <button type="button" class="tab" data-tab="liuyue">流月</button>
-            <button type="button" class="tab" data-tab="duanyu">断语</button>
-            <button type="button" class="tab" data-tab="hepan">合盘</button>
-            <button type="button" class="tab" data-tab="fupan">复盘</button>
-            <button type="button" class="tab" data-tab="params">参数</button>
-        </nav>
+            <section class="tab-page active" id="page-mingpan"></section>
+            <section class="tab-page" id="page-wuxing"></section>
+            <section class="tab-page" id="page-geju"></section>
+            <section class="tab-page" id="page-suiyun"></section>
+            <section class="tab-page" id="page-dynamic"></section>
+            <section class="tab-page" id="page-liuyue"></section>
+            <section class="tab-page" id="page-duanyu"></section>
+            <section class="tab-page" id="page-hepan"></section>
+            <section class="tab-page" id="page-fupan"></section>
+            <section class="tab-page" id="page-params"></section>
+        </div>
 
-        <section class="tab-page active" id="page-mingpan"></section>
-        <section class="tab-page" id="page-wuxing"></section>
-        <section class="tab-page" id="page-geju"></section>
-        <section class="tab-page" id="page-suiyun"></section>
-        <section class="tab-page" id="page-liuyue"></section>
-        <section class="tab-page" id="page-duanyu"></section>
-        <section class="tab-page" id="page-hepan"></section>
-        <section class="tab-page" id="page-fupan"></section>
-        <section class="tab-page" id="page-params"></section>
-
+        <div id="emptyState" class="empty-state">
+            <div class="empty-seal" aria-hidden="true">造命</div>
+            <p>录入生辰，立见八字、紫微与堪舆全息。</p>
+            <p class="empty-sub">动态岁运 · 五行做功 · 天地人三盘 · 太阳真北罗盘</p>
+        </div>
     </div>
 
-    <div id="emptyState" class="empty-state">
-        <div class="empty-seal" aria-hidden="true">造命</div>
-        <p>录入生辰，立见四柱。</p>
-        <p class="empty-sub">量化子平 · 格局成败 · 岁运应期 · 案例复盘</p>
+    <!-- ======================= 工作台 2：紫微斗数 ======================= -->
+    <div id="domain-ziwei" class="domain-panel" hidden>
+        <div id="ziweiMount"></div>
+    </div>
+
+    <!-- ======================= 工作台 3：罗盘堪舆 ======================= -->
+    <div id="domain-luopan" class="domain-panel" hidden>
+        <div id="luopanMount"></div>
     </div>
 
 </main>
@@ -189,8 +211,8 @@
 
 <footer class="site-footer">
     <div class="wrap">
-        <p>子平命盘 · 纯前端单引擎 · 数据不出本机</p>
-        <p class="footer-sub">命理为传统数术文化，量化结果供研究参考，不作人生决策的唯一依据。</p>
+        <p>天机堪舆全书 · 纯前端三合一引擎 · 数据不出本机</p>
+        <p class="footer-sub">传统数术与堪舆地理文化研究工具，推演结果供规划参考，不作人生决策之唯一依据。</p>
     </div>
 </footer>
 
@@ -198,6 +220,10 @@
 <script src="js/data-lunar.js"></script>
 <script src="js/data-cities.js"></script>
 <script src="js/bazi.js"></script>
+<script src="js/ziwei.js"></script>
+<script src="js/luopan.js"></script>
 <script src="js/app.js"></script>
+<script src="js/app-ziwei.js"></script>
+<script src="js/app-luopan.js"></script>
 </body>
 </html>
